@@ -45,5 +45,5 @@ codegen-units = 1
 strip = "debuginfo"
 
 # 密钥派生不开优化会慢几十倍，测试跑不完。
-[profile.dev.package."*"]
+[profile.test.package."*"]
 opt-level = 2
