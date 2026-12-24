@@ -22,6 +22,7 @@ enum CheckSeed {
             CustomScript(id: "c2", name: "长任务", command: "echo long\\nsleep 300", icon: "ico-edit"),
             CustomScript(id: "c3", name: "会出错", command: "echo bad\\nexit 3", icon: "ico-nq")]
         UserDefaults.standard.set(try! JSONEncoder().encode(scripts), forKey: "linterm.customScripts")
+        if env["FX"] != "1" { TermFx.shared.saved.scene.mode = .none }
     }
 }
 '''

@@ -7,7 +7,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15-intel, triple: x86_64-apple-ios, arch: x86_64 }
+          - { os: macos-15-intel, triple: x86_64-apple-ios, arch: x86_64, part: ac, tests: "-only-testing:UITests/FlowTests/testA_looks -only-testing:UITests/FlowTests/testC_dial" }
+          - { os: macos-15-intel, triple: x86_64-apple-ios, arch: x86_64, part: d, tests: "-only-testing:UITests/FlowTests/testD_fx" }
+          - { os: macos-15-intel, triple: x86_64-apple-ios, arch: x86_64, part: b, tests: "-only-testing:UITests/FlowTests/testB_flow" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
@@ -43,13 +45,13 @@ jobs:
           RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1])")
           A=$(xcrun simctl create big "iPhone 16" $RT); B=$(xcrun simctl create small "iPhone SE (3rd generation)" $RT)
           rc=0
-          xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination "id=$A" -derivedDataPath dd test-without-building > /tmp/t1.log 2>&1 || rc=1
-          TEST_RUNNER_SMALL=1 xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination "id=$B" -derivedDataPath dd test-without-building -only-testing:UITests/FlowTests/testA_looks > /tmp/t2.log 2>&1 || rc=1
+          xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination "id=$A" -derivedDataPath dd test-without-building ${{ matrix.tests }} > /tmp/t1.log 2>&1 || rc=1
+          [ ${{ matrix.part }} = ac ] && TEST_RUNNER_SMALL=1 xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination "id=$B" -derivedDataPath dd test-without-building -only-testing:UITests/FlowTests/testA_looks > /tmp/t2.log 2>&1 || rc=1
           grep -hE "error:|Test Case.*(passed|failed)|EXECUTE" /tmp/t1.log /tmp/t2.log; exit $rc
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: check-${{ matrix.arch }}
+          name: check-${{ matrix.part }}
           path: |
             /tmp/shots
             /tmp/shots-small
@@ -62,4 +64,4 @@ jobs:
           cp /tmp/*.log . || true
           find . -name '*.png' -exec sips -Z 1100 {} \; >/dev/null
           git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out4-${{ matrix.arch }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out5-${{ matrix.part }}
