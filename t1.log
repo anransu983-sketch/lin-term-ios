@@ -1,0 +1,34 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination id=AD9276CE-F1EA-4765-9CBC-6D91F40E0B8A -derivedDataPath dd test-without-building
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  SwiftTerm: https://github.com/migueldeicaza/SwiftTerm @ 8840e35
+  swift-system: https://github.com/apple/swift-system @ 1.8.1
+  Subprocess: https://github.com/swiftlang/swift-subprocess @ 426790f
+  swift-argument-parser: https://github.com/apple/swift-argument-parser @ 1.8.2
+
+2026-12-24 12:04:59.359416+0000 UITests-Runner[15072:55686] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-24 12:04:59.375338+0000 UITests-Runner[15072:55686] [Default] Running tests...
+2026-12-24 12:04:59.846381+0000 UITests-Runner[15072:56898] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-24 12:04:59.889130+0000 UITests-Runner[15072:56897] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-24 12:06:13.454767+0000 UITests-Runner[15072:55686] [Default] Failed to initialize for UI testing: Error Domain=XCTDaemonErrorDomain Code=18 "Timed out waiting for AX loaded notification" UserInfo={NSLocalizedDescription=Timed out waiting for AX loaded notification}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_11-59-56-+0000.xcresult
+
+2026-12-24 12:10:45.019 xcodebuild[12023:44649] [MT] IDETestOperationsObserverDebug: 648.225 elapsed -- Testing started completed.
+2026-12-24 12:10:45.020 xcodebuild[12023:44649] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 12:10:45.020 xcodebuild[12023:44649] [MT] IDETestOperationsObserverDebug: 648.225 sec, +648.225 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_11-59-56-+0000.xcresult
+
+Testing failed:
+	UITests-Runner (15072) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST EXECUTE FAILED **
+
+Testing started

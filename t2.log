@@ -1,0 +1,357 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination id=F20FDDB7-7A24-4150-8314-CF83462355C7 -derivedDataPath dd test-without-building "-only-testing:UITests/FlowTests/testA_looks"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  SwiftTerm: https://github.com/migueldeicaza/SwiftTerm @ 8840e35
+  swift-system: https://github.com/apple/swift-system @ 1.8.1
+  Subprocess: https://github.com/swiftlang/swift-subprocess @ 426790f
+  swift-argument-parser: https://github.com/apple/swift-argument-parser @ 1.8.2
+
+2026-12-24 12:15:28.096756+0000 UITests-Runner[28419:93505] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-24 12:15:28.110931+0000 UITests-Runner[28419:93505] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 12:16:07.204.
+Test Suite 'UITests.xctest' started at 2026-12-24 12:16:07.208.
+Test Suite 'FlowTests' started at 2026-12-24 12:16:07.209.
+Test Case '-[UITests.FlowTests testA_looks]' started.
+    t =     0.00s Start Test at 2026-12-24 12:16:07.213
+    t =     1.65s Set Up
+    t =     1.66s Open com.suanran.linterm
+    t =     1.66s     Launch com.suanran.linterm
+    t =    36.06s         Setting up automation session
+    t =    41.23s         Wait for com.suanran.linterm to idle
+    t =   101.27s             App event loop idle notification not received, will attempt to continue.
+    t =   115.19s Tap "脚本" Button
+    t =   115.19s     Wait for com.suanran.linterm to idle
+    t =   120.79s     Find the "脚本" Button
+    t =   151.86s         Find the "脚本" Button (retry 1)
+    t =   155.15s     Check for interrupting elements affecting "脚本" Button
+    t =   159.77s     Synthesize event
+    t =   164.14s     Wait for com.suanran.linterm to idle
+    t =   168.84s Swipe up Target Application 'com.suanran.linterm'
+    t =   168.84s     Wait for com.suanran.linterm to idle
+    t =   168.88s     Find the Target Application 'com.suanran.linterm'
+    t =   170.71s     Check for interrupting elements affecting "琳终端" Application
+    t =   171.04s     Synthesize event
+    t =   171.62s     Wait for com.suanran.linterm to idle
+    t =   174.70s Swipe down Target Application 'com.suanran.linterm'
+    t =   174.71s     Wait for com.suanran.linterm to idle
+    t =   174.95s     Find the Target Application 'com.suanran.linterm'
+    t =   176.79s     Check for interrupting elements affecting "琳终端" Application
+    t =   179.69s     Synthesize event
+    t =   180.80s     Wait for com.suanran.linterm to idle
+    t =   181.86s Tap "外观：换排版和背景" Button
+    t =   181.87s     Wait for com.suanran.linterm to idle
+    t =   181.88s     Find the "外观：换排版和背景" Button
+    t =   183.32s     Check for interrupting elements affecting "paintpalette" Button
+    t =   185.67s     Synthesize event
+    t =   186.52s     Wait for com.suanran.linterm to idle
+    t =   186.92s Waiting 20.0s for "外观" StaticText to exist
+    t =   187.96s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   187.96s         Checking existence of `"外观" StaticText`
+    t =   189.33s Tap "舞台" Button
+    t =   189.33s     Wait for com.suanran.linterm to idle
+    t =   189.40s     Find the "舞台" Button
+    t =   192.08s     Check for interrupting elements affecting "舞台" Button
+    t =   193.00s     Synthesize event
+    t =   193.53s     Wait for com.suanran.linterm to idle
+    t =   193.65s Tap "纯黑" Button
+    t =   193.65s     Wait for com.suanran.linterm to idle
+    t =   193.95s     Find the "纯黑" Button
+    t =   194.52s     Check for interrupting elements affecting "纯黑" Button
+    t =   195.06s     Synthesize event
+    t =   195.64s     Wait for com.suanran.linterm to idle
+    t =   197.15s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   197.15s     Wait for com.suanran.linterm to idle
+    t =   197.17s     Find the Target Application 'com.suanran.linterm'
+    t =   197.64s     Check for interrupting elements affecting "琳终端" Application
+    t =   197.99s     Synthesize event
+    t =   198.02s         Find the Target Application 'com.suanran.linterm'
+    t =   198.26s         Find the Target Application 'com.suanran.linterm'
+    t =   199.17s         Find the Target Application 'com.suanran.linterm'
+    t =   199.92s     Wait for com.suanran.linterm to idle
+    t =   201.68s Tap "外观：换排版和背景" Button
+    t =   201.68s     Wait for com.suanran.linterm to idle
+    t =   201.69s     Find the "外观：换排版和背景" Button
+    t =   202.79s     Check for interrupting elements affecting "paintpalette" Button
+    t =   203.48s     Synthesize event
+    t =   204.00s     Wait for com.suanran.linterm to idle
+    t =   204.48s Waiting 20.0s for "外观" StaticText to exist
+    t =   205.56s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   205.56s         Checking existence of `"外观" StaticText`
+    t =   206.05s Tap "清单" Button
+    t =   206.06s     Wait for com.suanran.linterm to idle
+    t =   206.10s     Find the "清单" Button
+    t =   206.62s     Check for interrupting elements affecting "清单" Button
+    t =   208.05s     Synthesize event
+    t =   208.56s     Wait for com.suanran.linterm to idle
+    t =   208.76s Tap "浅粉" Button
+    t =   208.76s     Wait for com.suanran.linterm to idle
+    t =   208.83s     Find the "浅粉" Button
+    t =   212.02s     Check for interrupting elements affecting "浅粉" Button
+    t =   214.71s     Synthesize event
+    t =   215.27s     Wait for com.suanran.linterm to idle
+    t =   216.52s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   216.52s     Wait for com.suanran.linterm to idle
+    t =   216.55s     Find the Target Application 'com.suanran.linterm'
+    t =   217.24s     Check for interrupting elements affecting "琳终端" Application
+    t =   217.84s     Synthesize event
+    t =   217.86s         Find the Target Application 'com.suanran.linterm'
+    t =   218.85s         Find the Target Application 'com.suanran.linterm'
+    t =   219.19s         Find the Target Application 'com.suanran.linterm'
+    t =   219.86s     Wait for com.suanran.linterm to idle
+    t =   221.71s Tap "外观：换排版和背景" Button
+    t =   221.72s     Wait for com.suanran.linterm to idle
+    t =   221.76s     Find the "外观：换排版和背景" Button
+    t =   222.24s     Check for interrupting elements affecting "paintpalette" Button
+    t =   223.01s     Synthesize event
+    t =   223.51s     Wait for com.suanran.linterm to idle
+    t =   224.01s Waiting 20.0s for "外观" StaticText to exist
+    t =   225.07s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   225.08s         Checking existence of `"外观" StaticText`
+    t =   226.17s Tap "舞台" Button
+    t =   226.18s     Wait for com.suanran.linterm to idle
+    t =   226.19s     Find the "舞台" Button
+    t =   227.20s     Check for interrupting elements affecting "舞台" Button
+    t =   228.00s     Synthesize event
+    t =   228.63s     Wait for com.suanran.linterm to idle
+    t =   228.96s Tap "抹茶" Button
+    t =   228.96s     Wait for com.suanran.linterm to idle
+    t =   228.97s     Find the "抹茶" Button
+    t =   229.67s     Check for interrupting elements affecting "抹茶" Button
+    t =   230.15s     Synthesize event
+    t =   230.73s     Wait for com.suanran.linterm to idle
+    t =   232.01s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   232.02s     Wait for com.suanran.linterm to idle
+    t =   232.04s     Find the Target Application 'com.suanran.linterm'
+    t =   233.50s     Check for interrupting elements affecting "琳终端" Application
+    t =   233.91s     Synthesize event
+    t =   234.10s         Find the Target Application 'com.suanran.linterm'
+    t =   234.38s         Find the Target Application 'com.suanran.linterm'
+    t =   234.99s         Find the Target Application 'com.suanran.linterm'
+    t =   235.60s     Wait for com.suanran.linterm to idle
+    t =   237.62s Tap "外观：换排版和背景" Button
+    t =   237.62s     Wait for com.suanran.linterm to idle
+    t =   237.66s     Find the "外观：换排版和背景" Button
+    t =   238.74s     Check for interrupting elements affecting "paintpalette" Button
+    t =   239.26s     Synthesize event
+    t =   239.90s     Wait for com.suanran.linterm to idle
+    t =   239.94s Waiting 20.0s for "外观" StaticText to exist
+    t =   241.01s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   241.01s         Checking existence of `"外观" StaticText`
+    t =   242.82s Tap "清单" Button
+    t =   242.82s     Wait for com.suanran.linterm to idle
+    t =   242.87s     Find the "清单" Button
+    t =   244.08s     Check for interrupting elements affecting "清单" Button
+    t =   245.08s     Synthesize event
+    t =   245.80s     Wait for com.suanran.linterm to idle
+    t =   245.90s Tap "纯黑" Button
+    t =   245.90s     Wait for com.suanran.linterm to idle
+    t =   245.94s     Find the "纯黑" Button
+    t =   246.59s     Check for interrupting elements affecting "纯黑" Button
+    t =   247.01s     Synthesize event
+    t =   247.55s     Wait for com.suanran.linterm to idle
+    t =   248.95s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   248.95s     Wait for com.suanran.linterm to idle
+    t =   248.96s     Find the Target Application 'com.suanran.linterm'
+    t =   249.27s     Check for interrupting elements affecting "琳终端" Application
+    t =   249.67s     Synthesize event
+    t =   249.72s         Find the Target Application 'com.suanran.linterm'
+    t =   250.03s         Find the Target Application 'com.suanran.linterm'
+    t =   250.40s         Find the Target Application 'com.suanran.linterm'
+    t =   251.14s     Wait for com.suanran.linterm to idle
+    t =   252.89s Tap "外观：换排版和背景" Button
+    t =   252.91s     Wait for com.suanran.linterm to idle
+    t =   252.94s     Find the "外观：换排版和背景" Button
+    t =   253.73s     Check for interrupting elements affecting "paintpalette" Button
+    t =   254.36s     Synthesize event
+    t =   254.94s     Wait for com.suanran.linterm to idle
+    t =   255.37s Waiting 20.0s for "外观" StaticText to exist
+    t =   256.42s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   256.42s         Checking existence of `"外观" StaticText`
+    t =   257.28s Tap "宫格" Button
+    t =   257.29s     Wait for com.suanran.linterm to idle
+    t =   257.36s     Find the "宫格" Button
+    t =   258.31s     Check for interrupting elements affecting "宫格" Button
+    t =   260.49s     Synthesize event
+    t =   261.23s     Wait for com.suanran.linterm to idle
+    t =   261.27s Tap "纯黑" Button
+    t =   261.27s     Wait for com.suanran.linterm to idle
+    t =   261.59s     Find the "纯黑" Button
+    t =   262.42s     Check for interrupting elements affecting "纯黑" Button
+    t =   263.72s     Synthesize event
+    t =   266.00s     Wait for com.suanran.linterm to idle
+    t =   267.02s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   267.04s     Wait for com.suanran.linterm to idle
+    t =   267.19s     Find the Target Application 'com.suanran.linterm'
+    t =   267.53s     Check for interrupting elements affecting "琳终端" Application
+    t =   267.92s     Synthesize event
+    t =   267.93s         Find the Target Application 'com.suanran.linterm'
+    t =   268.21s         Find the Target Application 'com.suanran.linterm'
+    t =   268.57s         Find the Target Application 'com.suanran.linterm'
+    t =   269.49s     Wait for com.suanran.linterm to idle
+    t =   271.58s Tap "外观：换排版和背景" Button
+    t =   271.58s     Wait for com.suanran.linterm to idle
+    t =   271.59s     Find the "外观：换排版和背景" Button
+    t =   272.07s     Check for interrupting elements affecting "paintpalette" Button
+    t =   274.20s     Synthesize event
+    t =   275.05s     Wait for com.suanran.linterm to idle
+    t =   275.16s Waiting 20.0s for "外观" StaticText to exist
+    t =   276.22s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   276.23s         Checking existence of `"外观" StaticText`
+    t =   278.10s Tap "宫格" Button
+    t =   278.10s     Wait for com.suanran.linterm to idle
+    t =   278.15s     Find the "宫格" Button
+    t =   279.13s     Check for interrupting elements affecting "宫格" Button
+    t =   279.66s     Synthesize event
+    t =   281.06s     Wait for com.suanran.linterm to idle
+    t =   281.08s Tap "抹茶" Button
+    t =   281.08s     Wait for com.suanran.linterm to idle
+    t =   281.39s     Find the "抹茶" Button
+    t =   282.36s     Check for interrupting elements affecting "抹茶" Button
+    t =   283.24s     Synthesize event
+    t =   283.80s     Wait for com.suanran.linterm to idle
+    t =   285.21s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   285.21s     Wait for com.suanran.linterm to idle
+    t =   285.25s     Find the Target Application 'com.suanran.linterm'
+    t =   286.94s     Check for interrupting elements affecting "琳终端" Application
+    t =   287.80s     Synthesize event
+    t =   287.86s         Find the Target Application 'com.suanran.linterm'
+    t =   288.79s         Find the Target Application 'com.suanran.linterm'
+    t =   289.12s         Find the Target Application 'com.suanran.linterm'
+    t =   289.65s     Wait for com.suanran.linterm to idle
+    t =   291.89s Tap "外观：换排版和背景" Button
+    t =   291.91s     Wait for com.suanran.linterm to idle
+    t =   291.94s     Find the "外观：换排版和背景" Button
+    t =   293.13s     Check for interrupting elements affecting "paintpalette" Button
+    t =   295.24s     Synthesize event
+    t =   296.02s     Wait for com.suanran.linterm to idle
+    t =   296.59s Waiting 20.0s for "外观" StaticText to exist
+    t =   297.62s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   297.63s         Checking existence of `"外观" StaticText`
+    t =   298.56s Tap "宫格" Button
+    t =   298.56s     Wait for com.suanran.linterm to idle
+    t =   298.57s     Find the "宫格" Button
+    t =   299.60s     Check for interrupting elements affecting "宫格" Button
+    t =   300.95s     Synthesize event
+    t =   301.64s     Wait for com.suanran.linterm to idle
+    t =   301.76s Tap "浅粉" Button
+    t =   301.76s     Wait for com.suanran.linterm to idle
+    t =   302.29s     Find the "浅粉" Button
+    t =   303.83s     Check for interrupting elements affecting "浅粉" Button
+    t =   305.41s     Synthesize event
+    t =   307.39s     Wait for com.suanran.linterm to idle
+    t =   308.70s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   308.70s     Wait for com.suanran.linterm to idle
+    t =   308.71s     Find the Target Application 'com.suanran.linterm'
+    t =   309.38s     Check for interrupting elements affecting "琳终端" Application
+    t =   310.04s     Synthesize event
+    t =   310.38s         Find the Target Application 'com.suanran.linterm'
+    t =   310.83s         Find the Target Application 'com.suanran.linterm'
+    t =   311.08s         Find the Target Application 'com.suanran.linterm'
+    t =   311.68s     Wait for com.suanran.linterm to idle
+    t =   313.99s Tap "服务器" Button
+    t =   314.00s     Wait for com.suanran.linterm to idle
+    t =   314.02s     Find the "服务器" Button
+    t =   315.48s     Check for interrupting elements affecting "服务器" Button
+    t =   317.00s     Synthesize event
+    t =   319.81s     Wait for com.suanran.linterm to idle
+    t =   321.31s Tap "迁移" Button
+    t =   321.31s     Wait for com.suanran.linterm to idle
+    t =   321.34s     Find the "迁移" Button
+    t =   322.15s     Check for interrupting elements affecting "迁移" Button
+    t =   323.45s     Synthesize event
+    t =   324.12s     Wait for com.suanran.linterm to idle
+    t =   325.60s Tap "服务器" Button
+    t =   325.60s     Wait for com.suanran.linterm to idle
+    t =   325.63s     Find the "服务器" Button
+    t =   326.07s     Check for interrupting elements affecting "服务器" Button
+    t =   326.60s     Synthesize event
+    t =   327.12s     Wait for com.suanran.linterm to idle
+    t =   328.21s Tap "外观：换排版和背景" Button
+    t =   328.22s     Wait for com.suanran.linterm to idle
+    t =   328.46s     Find the "外观：换排版和背景" Button
+    t =   330.54s     Check for interrupting elements affecting "paintpalette" Button
+    t =   332.15s     Synthesize event
+    t =   333.31s     Wait for com.suanran.linterm to idle
+    t =   333.92s Waiting 20.0s for "外观" StaticText to exist
+    t =   335.01s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   335.02s         Checking existence of `"外观" StaticText`
+    t =   335.63s Tap "纯黑" Button
+    t =   335.64s     Wait for com.suanran.linterm to idle
+    t =   335.67s     Find the "纯黑" Button
+    t =   338.60s     Check for interrupting elements affecting "纯黑" Button
+    t =   339.42s     Synthesize event
+    t =   340.24s     Wait for com.suanran.linterm to idle
+    t =   341.39s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   341.39s     Wait for com.suanran.linterm to idle
+    t =   341.40s     Find the Target Application 'com.suanran.linterm'
+    t =   342.00s     Check for interrupting elements affecting "琳终端" Application
+    t =   342.33s     Synthesize event
+    t =   342.34s         Find the Target Application 'com.suanran.linterm'
+    t =   342.64s         Find the Target Application 'com.suanran.linterm'
+    t =   342.97s         Find the Target Application 'com.suanran.linterm'
+    t =   343.53s     Wait for com.suanran.linterm to idle
+    t =   345.45s Tap "编辑" Button
+    t =   345.45s     Wait for com.suanran.linterm to idle
+    t =   345.49s     Find the "编辑" Button
+    t =   346.46s     Check for interrupting elements affecting "编辑" Button
+    t =   347.65s     Synthesize event
+    t =   352.64s     Wait for com.suanran.linterm to idle
+    t =   357.68s Tap "取消" Button
+    t =   357.68s     Wait for com.suanran.linterm to idle
+    t =   357.72s     Find the "取消" Button
+    t =   359.42s     Check for interrupting elements affecting "取消" Button
+    t =   360.65s     Synthesize event
+    t =   361.51s     Wait for com.suanran.linterm to idle
+    t =   363.16s Tap "外观：换排版和背景" Button
+    t =   363.16s     Wait for com.suanran.linterm to idle
+    t =   363.18s     Find the "外观：换排版和背景" Button
+    t =   363.75s     Check for interrupting elements affecting "paintpalette" Button
+    t =   364.17s     Synthesize event
+    t =   364.90s     Wait for com.suanran.linterm to idle
+    t =   365.20s Waiting 20.0s for "外观" StaticText to exist
+    t =   366.29s     Checking `Expect predicate `existsNoRetry == 1` for object "外观" StaticText`
+    t =   366.29s         Checking existence of `"外观" StaticText`
+    t =   367.04s Tap "抹茶" Button
+    t =   367.04s     Wait for com.suanran.linterm to idle
+    t =   367.05s     Find the "抹茶" Button
+    t =   367.42s     Check for interrupting elements affecting "抹茶" Button
+    t =   368.79s     Synthesize event
+    t =   371.19s     Wait for com.suanran.linterm to idle
+    t =   372.42s Tap Target Application 'com.suanran.linterm'[0.50, 0.12]
+    t =   372.42s     Wait for com.suanran.linterm to idle
+    t =   372.49s     Find the Target Application 'com.suanran.linterm'
+    t =   373.75s     Check for interrupting elements affecting "琳终端" Application
+    t =   374.33s     Synthesize event
+    t =   374.34s         Find the Target Application 'com.suanran.linterm'
+    t =   374.56s         Find the Target Application 'com.suanran.linterm'
+    t =   374.88s         Find the Target Application 'com.suanran.linterm'
+    t =   375.40s     Wait for com.suanran.linterm to idle
+    t =   376.92s Terminate com.suanran.linterm:28734
+    t =   382.05s Open com.suanran.linterm
+    t =   382.06s     Launch com.suanran.linterm
+    t =   386.10s         Setting up automation session
+    t =   393.69s         Wait for com.suanran.linterm to idle
+    t =   400.99s Tear Down
+Test Case '-[UITests.FlowTests testA_looks]' passed (413.680 seconds).
+Test Suite 'FlowTests' passed at 2026-12-24 12:23:00.911.
+	 Executed 1 test, with 0 failures (0 unexpected) in 413.680 (413.702) seconds
+Test Suite 'UITests.xctest' passed at 2026-12-24 12:23:00.918.
+	 Executed 1 test, with 0 failures (0 unexpected) in 413.680 (413.710) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 12:23:00.925.
+	 Executed 1 test, with 0 failures (0 unexpected) in 413.680 (413.721) seconds
+2026-12-24 12:23:21.638126+0000 UITests-Runner[28419:102447] [Default] Xcode took 20.61 seconds to acknowledge that testing finished.
+2026-12-24 12:23:22.746 xcodebuild[25490:83460] [MT] IDETestOperationsObserverDebug: 735.176 elapsed -- Testing started completed.
+2026-12-24 12:23:22.746 xcodebuild[25490:83460] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 12:23:22.746 xcodebuild[25490:83460] [MT] IDETestOperationsObserverDebug: 735.177 sec, +735.177 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_12-11-07-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
