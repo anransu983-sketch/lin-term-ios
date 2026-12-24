@@ -1,0 +1,56 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination id=5B1E1089-8CFC-4F48-9FCB-2BE3DD79DC69 -derivedDataPath dd test-without-building "-only-testing:UITests/FlowTests/testD_fx"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-argument-parser: https://github.com/apple/swift-argument-parser @ 1.8.2
+  swift-system: https://github.com/apple/swift-system @ 1.8.1
+  SwiftTerm: https://github.com/migueldeicaza/SwiftTerm @ 8840e35
+  Subprocess: https://github.com/swiftlang/swift-subprocess @ 426790f
+
+2026-12-24 14:10:24.216925+0000 UITests-Runner[15016:54867] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-24 14:10:24.231141+0000 UITests-Runner[15016:54867] [Default] Running tests...
+2026-12-24 14:10:24.499203+0000 UITests-Runner[15016:55776] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-24 14:10:24.564398+0000 UITests-Runner[15016:55779] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 14:11:06.800.
+Test Suite 'UITests.xctest' started at 2026-12-24 14:11:06.803.
+Test Suite 'FlowTests' started at 2026-12-24 14:11:06.803.
+Test Case '-[UITests.FlowTests testD_fx]' started.
+    t =     0.00s Start Test at 2026-12-24 14:11:06.808
+    t =     1.44s Set Up
+    t =     1.45s Open com.suanran.linterm
+    t =     1.45s     Launch com.suanran.linterm
+    t =    49.08s         Setting up automation session
+    t =    58.95s         Wait for com.suanran.linterm to idle
+    t =    70.81s Waiting 20.0s for "连接 东京 01" Button to exist
+    t =    71.91s     Checking `Expect predicate `existsNoRetry == 1` for object "连接 东京 01" Button`
+    t =    71.91s         Checking existence of `"连接 东京 01" Button`
+    t =    91.19s     Checking existence of `"连接 东京 01" Button`
+    t =   122.37s     Checking existence of `"连接 东京 01" Button` (retry 1)
+    t =   153.44s     Checking existence of `"连接 东京 01" Button` (retry 2)
+/Users/runner/work/lin-term-ios/lin-term-ios/UITests/FlowTests.swift:21: error: -[UITests.FlowTests testD_fx] : Failed to get matching snapshots: Timed out while evaluating UI query.
+    t =   199.61s Tear Down
+Test Case '-[UITests.FlowTests testD_fx]' failed (212.330 seconds).
+Test Suite 'FlowTests' failed at 2026-12-24 14:14:39.136.
+	 Executed 1 test, with 1 failure (0 unexpected) in 212.330 (212.332) seconds
+Test Suite 'UITests.xctest' failed at 2026-12-24 14:14:39.138.
+	 Executed 1 test, with 1 failure (0 unexpected) in 212.330 (212.335) seconds
+Test Suite 'Selected tests' failed at 2026-12-24 14:14:39.139.
+	 Executed 1 test, with 1 failure (0 unexpected) in 212.330 (212.339) seconds
+2026-12-24 14:14:49.257042+0000 UITests-Runner[15016:58419] [Default] Xcode took 10.09 seconds to acknowledge that testing finished.
+2026-12-24 14:19:45.729 xcodebuild[12062:44376] [MT] IDETestOperationsObserverDebug: 814.033 elapsed -- Testing started completed.
+2026-12-24 14:19:45.730 xcodebuild[12062:44376] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 14:19:45.730 xcodebuild[12062:44376] [MT] IDETestOperationsObserverDebug: 814.033 sec, +814.033 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_14-06-11-+0000.xcresult
+
+Failing tests:
+	FlowTests.testD_fx()
+
+** TEST EXECUTE FAILED **
+
+Testing started
