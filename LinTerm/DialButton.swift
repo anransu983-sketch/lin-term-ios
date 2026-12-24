@@ -185,9 +185,10 @@ private struct DialFace: View {
             let circle = Path(ellipseIn: CGRect(origin: .zero, size: size).insetBy(dx: 0.5, dy: 0.5))
             context.fill(circle, with: .color(control))
             context.stroke(circle, with: .color(line), lineWidth: 1)
-            func point(_ degrees: Double, _ radius: CGFloat) -> CGPoint {
-                let a = (degrees - 90) * .pi / 180
-                return CGPoint(x: center.x + radius * cos(a), y: center.y + radius * sin(a))
+            func point(_ degrees: Double, _ radius: Double) -> CGPoint {
+                let a: Double = (degrees - 90) * .pi / 180
+                let x: Double = radius * cos(a), y: Double = radius * sin(a)
+                return CGPoint(x: center.x + CGFloat(x), y: center.y + CGFloat(y))
             }
             for i in 0..<36 where i % 6 != 0 {
                 var tick = Path()
