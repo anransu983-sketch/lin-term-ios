@@ -1,0 +1,33 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination id=97924B44-27B1-4C5F-B9EB-A3812FB8977E -derivedDataPath dd test-without-building
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-system: https://github.com/apple/swift-system @ 1.8.1
+  Subprocess: https://github.com/swiftlang/swift-subprocess @ 426790f
+  swift-argument-parser: https://github.com/apple/swift-argument-parser @ 1.8.2
+  SwiftTerm: https://github.com/migueldeicaza/SwiftTerm @ 8840e35
+
+2026-12-24 12:45:01.530754+0000 UITests-Runner[12058:48590] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-24 12:45:01.547257+0000 UITests-Runner[12058:48590] [Default] Running tests...
+2026-12-24 12:47:01.626283+0000 UITests-Runner[12058:48590] [Default] Failed to initialize for UI testing: Error Domain=XCTDaemonErrorDomain Code=18 "Timed out waiting for AX loaded notification" UserInfo={NSLocalizedDescription=Timed out waiting for AX loaded notification}
+2026-12-24 12:47:11.750849+0000 UITests-Runner[12058:51057] [Default] Xcode took 10.11 seconds to acknowledge that testing finished.
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_12-39-48-+0000.xcresult
+
+2026-12-24 12:49:16.461 xcodebuild[9372:38703] [MT] IDETestOperationsObserverDebug: 567.681 elapsed -- Testing started completed.
+2026-12-24 12:49:16.461 xcodebuild[9372:38703] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 12:49:16.461 xcodebuild[9372:38703] [MT] IDETestOperationsObserverDebug: 567.681 sec, +567.680 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_12-39-48-+0000.xcresult
+
+Testing failed:
+	UITests-Runner (12058) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST EXECUTE FAILED **
+
+Testing started
