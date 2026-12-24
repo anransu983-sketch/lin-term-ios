@@ -63,28 +63,6 @@ final class FlowTests: XCTestCase {
         app.buttons["连接 东京 01"].tap(); sleep(2); XCTAssertFalse(app.buttons["连接 洛杉矶 02"].exists)
     }
 
-    func testD_fx() throws {
-        app.launchEnvironment["RESET"] = "1"; app.launchEnvironment["FX"] = "1"
-        app.launch(); wait(app.buttons["连接 东京 01"]); sleep(6); shot("60-fire-default")
-        app.buttons["背景动画：下雨和烟花"].tap(); wait(text("从 1044 种里随机放")); sleep(2); shot("61-panel-fire")
-        wait(text("正在出声"), 8)
-        app.buttons["爱心"].tap(); wait(text("爱心")); sleep(2); shot("62-heart")
-        app.buttons["收藏"].tap(); has("取消收藏")
-        app.buttons["下雨"].tap(); wait(text("共 864 种")); app.buttons["暴雨"].tap(); app.buttons["雨伞"].tap(); sleep(2); shot("63-panel-rain")
-        wait(text("暴雨 · 雨伞 · 青蛙")); app.buttons["随机换一个"].tap(); sleep(1); app.buttons["雨伞"].tap(); app.buttons["暴雨"].tap()
-        app.swipeUp(); sleep(1); shot("64-panel-large"); app.buttons["完成"].tap(); sleep(2); shot("65-rain-cream")
-        look(nil, "纯黑"); closeSheet(); sleep(1); shot("66-rain-black")
-        app.buttons["脚本"].tap(); sleep(2); shot("67-scripts-rain"); app.buttons["服务器"].tap(); sleep(1)
-        app.buttons["连接 东京 01"].tap(); sleep(3); shot("68-terminal")
-        if app.buttons["取消"].exists { app.buttons["取消"].firstMatch.tap(); sleep(1) }
-        back(); sleep(2); shot("69-back")
-        // 去后台再回来
-        XCUIDevice.shared.press(.home); sleep(2); app.activate(); sleep(3); shot("70-foreground")
-        app.launchEnvironment["RESET"] = nil; app.terminate(); app.launch(); sleep(4); shot("71-relaunch-rain")
-        app.buttons["背景动画：下雨和烟花"].tap(); wait(text("共 864 种")); wait(text("正在出声"), 8)
-        app.buttons["无"].tap(); sleep(1); app.buttons["完成"].tap(); sleep(1); shot("72-none")
-    }
-
     func testA_looks() {
         app.launchEnvironment["RESET"] = "1"
         app.launch()

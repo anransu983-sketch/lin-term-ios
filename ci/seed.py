@@ -23,6 +23,15 @@ enum CheckSeed {
             CustomScript(id: "c3", name: "会出错", command: "echo bad\\nexit 3", icon: "ico-nq")]
         UserDefaults.standard.set(try! JSONEncoder().encode(scripts), forKey: "linterm.customScripts")
         if env["FX"] != "1" { TermFx.shared.saved.scene.mode = .none }
+        if let json = env["FXJSON"] { TermFx.shared.saved.scene = try! JSONDecoder().decode(FxScene.self, from: Data(json.utf8)) }
+        if env["LOUD"] == "1" { TermFx.shared.saved.loud = true }
+        if let skin = env["SKIN"] { TermLook.shared.skin = TermSkin(rawValue: skin)! }
+        if let file = env["STATUS"] {
+            Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+                let fx = TermFx.shared
+                try? "status=\\(fx.status) covered=\\(fx.covered) panel=\\(fx.panelOpen) catalog=\\(fx.catalog?.rainCount ?? 0)/\\(fx.catalog?.fireCount ?? 0) cards=\\(fx.cards.count)".write(toFile: file, atomically: true, encoding: .utf8)
+            }
+        }
     }
 }
 '''
@@ -58,4 +67,6 @@ sub(L,'                guard !reduceMotion else { return }\n                whil
 sub(L,'        if active {\n            phaseAnimator','        if active && active != active {\n            phaseAnimator')
 sub(L,'while !reduceMotion {','while reduceMotion {')
 sub('LinTerm/ScriptsPage.swift','.onAppear { spinning = true }','')
+sub('LinTerm/Terminal118.swift','@State private var showFx = false','@State private var showFx = ProcessInfo.processInfo.environment["PANEL"] == "1"')
+sub('LinTerm/Terminal118.swift','@State private var terminal: SshHost?','@State private var terminal: SshHost? = ProcessInfo.processInfo.environment["TERMINAL"] == "1" ? SshHostStore.shared.hosts.first : nil')
 sub('LinTerm/Terminal118.swift','.onAppear { turning = true }','')
