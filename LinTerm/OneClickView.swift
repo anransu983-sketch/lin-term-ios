@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// MARK: - 脚本运行/结果页（脚本页和服务器卡片的「调优」共用）
+// MARK: - 脚本运行/结果页
 struct OneClickView: View {
     let host: SshHost
     let script: TermScript
@@ -84,7 +84,7 @@ struct OneClickView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(script.name).font(.title2.bold()).foregroundStyle(TermTheme.text)
                 Text(host.displayName).font(.subheadline).foregroundStyle(TermTheme.sub)
-                if let duration = script.duration {
+                if !script.needsChoice, let duration = script.duration {
                     Text(duration).font(.footnote).foregroundStyle(TermTheme.sub)
                 }
             }

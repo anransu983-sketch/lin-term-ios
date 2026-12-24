@@ -21,6 +21,7 @@ private struct RootView: View {
         NavigationStack {
             SshTerminalListView()
         }
+        .overlay { FxOverlay() }
         .modifier(FingerprintAlert())
         .tint(TermTheme.accent)
         .preferredColorScheme(TermLook.shared.skin.scheme)
