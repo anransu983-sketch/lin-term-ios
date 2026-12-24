@@ -444,7 +444,7 @@ private enum TermPage: String, CaseIterable, Identifiable {
     }
 }
 
-/// 展开的卡片外圈有一道光绕着走。
+/// 选中的卡片外圈有一道光绕着走。
 private struct GlowBorder: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var turning = false
@@ -481,7 +481,12 @@ struct SshTerminalListView: View {
     @State private var passphrase2 = ""
     @State private var page = TermPage.servers
     @State private var showLook = false
-    @State private var expanded: String?
+    @State private var showFx = false
+    /// 选中的卡片，外圈亮一道光。
+    @State private var selected: String?
+    /// 正在拨转盘的那台。
+    @State private var dialing: String?
+    @State private var terminal: SshHost?
     @State private var line = TermLine(command: "", output: "")
     @State private var hops = 0
     @State private var route: ScriptRoute?
@@ -542,9 +547,12 @@ struct SshTerminalListView: View {
         .navigationDestination(item: $route) {
             OneClickView(host: $0.host, script: $0.script, autostart: $0.autostart)
         }
+        .navigationDestination(item: $terminal) { SshTerminalView(host: $0) }
+        .onDisappear { TermFx.shared.covered = true }
         .onAppear {
+            TermFx.shared.covered = false
             if line.command.isEmpty {
-                expanded = store.hosts.first?.id
+                selected = store.hosts.first?.id
                 greet()
             }
             ScriptRunner.shared.resume()
@@ -553,6 +561,7 @@ struct SshTerminalListView: View {
             if phase == .active { ScriptRunner.shared.resume() }
         }
         .sheet(isPresented: $showLook) { LookSheet() }
+        .sheet(isPresented: $showFx) { FxSheet() }
         .sheet(isPresented: $showAdd) { SshHostEditView(host: nil) }
         .sheet(item: $editing) { SshHostEditView(host: $0) }
         .sheet(isPresented: $showExport) {
@@ -594,10 +603,10 @@ struct SshTerminalListView: View {
     private func greet() {
         switch page {
         case .servers:
-            if let host = store.hosts.first(where: { $0.id == expanded }) {
-                say("ssh \(host.displayName)", "点“连接”进入终端")
+            if let host = store.hosts.first(where: { $0.id == selected }) {
+                say("ssh \(host.displayName)", "拨右边的转盘，可以编辑、删除")
             } else {
-                say("服务器", store.hosts.isEmpty ? "先添加一台" : "点一台展开管理按钮")
+                say("服务器", store.hosts.isEmpty ? "先添加一台" : "选一台服务器")
             }
         case .scripts: say("脚本", "点服务器名可以换一台")
         case .migration: say("迁移备份", "导出或导入备份包")
@@ -620,6 +629,7 @@ struct SshTerminalListView: View {
                 showIP.toggle()
                 UserDefaults.standard.set(showIP, forKey: "sshtty_show_ip")
             }
+            roundButton("fireworks", "背景动画：下雨和烟花") { showFx = true }
             roundButton("paintpalette", "外观：换排版和背景") { showLook = true }
         }
         .frame(height: 58)
@@ -710,65 +720,53 @@ struct SshTerminalListView: View {
         let hasKey = !(Keychain.get(host.secretKey) ?? "").isEmpty && host.useKey
         let hasPassword = !(Keychain.get(host.passwordKey) ?? "").isEmpty
             || (!host.useKey && !(Keychain.get(host.secretKey) ?? "").isEmpty)
-        let open = expanded == host.id
-        return VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                Button {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
-                        expanded = open ? nil : host.id
+        let isSelected = selected == host.id
+        return HStack(spacing: 10) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { selected = host.id }
+                greet()
+            } label: {
+                HStack(spacing: 11) {
+                    PetView(width: 48)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(host.displayName)
+                            .font(.headline).foregroundStyle(TermTheme.text)
+                            .lineLimit(1)
+                        Text("\(addrText(host)) · \(hasKey ? "私钥登录" : (hasPassword ? "密码已保存" : "无密码"))")
+                            .font(.footnote).foregroundStyle(TermTheme.sub)
+                            .multilineTextAlignment(.leading)
                     }
-                    greet()
-                } label: {
-                    HStack(spacing: 11) {
-                        PetView(width: 48)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(host.displayName)
-                                .font(.headline).foregroundStyle(TermTheme.text)
-                                .lineLimit(1)
-                            Text("\(addrText(host)) · \(hasKey ? "私钥登录" : (hasPassword ? "密码已保存" : "无密码"))")
-                                .font(.footnote).foregroundStyle(TermTheme.sub)
-                                .multilineTextAlignment(.leading)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .contentShape(Rectangle())
+                    Spacer(minLength: 0)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(open ? "收起" : "展开调优、编辑、删除")
-                NavigationLink { SshTerminalView(host: host) } label: { GoLabel(title: "连接") }
-                    .buttonStyle(PressStyle())
-                    .accessibilityLabel("连接 \(host.displayName)")
+                .contentShape(Rectangle())
             }
-            if open {
-                HStack(spacing: 8) {
-                    NavigationLink {
-                        OneClickView(host: host, script: .tool(.tune))
-                    } label: { manageLabel("调优", image: "ico-tune") }
-                    Button { editing = host } label: { manageLabel("编辑", image: "ico-edit") }
-                    Button { deleteTarget = host } label: {
-                        manageLabel("删除", image: "ico-del", danger: true)
-                    }
-                }
-                .buttonStyle(PressStyle())
-                .padding(.top, 12)
-                .transition(.scale(scale: 0.85, anchor: .top).combined(with: .opacity))
-            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            DialButton(name: host.displayName, active: dialing == host.id,
+                       hint: host.id == store.hosts.first?.id,
+                       touched: { dialing = host.id }) { manage(host, $0) }
         }
-        .padding(.horizontal, 14).padding(.vertical, 11)
+        .padding(.leading, 14).padding(.trailing, 10).padding(.vertical, 8)
         .termCard()
-        .overlay { if open { GlowBorder() } }
+        .overlay { if isSelected { GlowBorder() } }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+            TermFx.shared.cards[host.id] = $0
+        }
+        .onDisappear { TermFx.shared.cards[host.id] = nil }
     }
 
-    private func manageLabel(_ title: String, image: String, danger: Bool = false) -> some View {
-        HStack(spacing: 6) {
-            HamImage(name: image, width: 32, height: 26)
-            Text(title).font(.subheadline)
-                .foregroundStyle(danger ? TermTheme.danger : TermTheme.text)
+    private func manage(_ host: SshHost, _ action: DialAction) {
+        selected = host.id
+        switch action {
+        case .connect:
+            terminal = host
+        case .edit:
+            say("编辑 \(host.displayName)", "改好点保存")
+            editing = host
+        case .delete:
+            say("删除 \(host.displayName)", "先确认一下")
+            deleteTarget = host
         }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .background(TermTheme.control, in: Capsule())
-        .overlay(Capsule().strokeBorder(
-            danger ? TermTheme.danger.opacity(0.4) : TermTheme.line, lineWidth: 1))
     }
 
     private var migrationPage: some View {

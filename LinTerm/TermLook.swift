@@ -161,7 +161,8 @@ struct TermBackground: View {
     var body: some View {
         ZStack {
             TermTheme.bg
-            SnowView()
+            // 开了下雨或烟花就不再飘小点
+            if TermFx.shared.saved.scene.mode == .none { SnowView() }
         }
         .ignoresSafeArea()
     }

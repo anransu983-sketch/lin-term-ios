@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+</head><body><canvas id="fx"></canvas>
+<script src="fx.js"></script>
+<script>
+// 琳终端和动画引擎之间的桥：App 用 update/cards 发状态，这里用 post 回消息。
+const post = m => window.webkit.messageHandlers.fx.postMessage(m);
+const view = {dark: false, foot: 90, top: false, cards: []};
+let shown = {};
+const names = a => a.map(v => v.n);
+FX.init(document.getElementById('fx'), {
+  still: matchMedia('(prefers-reduced-motion:reduce)').matches,
+  dark: () => view.dark, foot: () => view.foot, top: () => view.top, tops: () => view.cards,
+  onauto: () => post({rain: FX.cfg.rain})
+});
+function update(s) {
+  const old = shown; shown = s;
+  view.foot = s.foot; view.top = s.panel;
+  if (old.dark !== s.dark) { view.dark = s.dark; FX.theme(); }
+  if (old.hidden !== s.hidden) FX.hide(s.hidden);
+  if (old.loud !== s.loud) FX.force(s.loud);
+  if (old.sound !== s.sound) FX.sound(s.sound);
+  if (JSON.stringify(old.scene) !== JSON.stringify(s.scene)) FX.set(JSON.parse(JSON.stringify(s.scene)));
+}
+function cards(list) { view.cards = list; }
+FX.start();
+let last = '';
+setInterval(() => { const s = FX.status(); if (s !== last) post({status: last = s}); }, 500);
+// 来电等打断结束后把声音接回来
+setInterval(() => FX.poke(), 3000);
+post({catalog: {
+  force: names(FX.FORCE), place: names(FX.PLACE), air: names(FX.AIR),
+  shape: FX.SHAPE.map(v => ({name: v.n, tails: v.t})),
+  ink: FX.INK.map(v => ({name: v.n, colors: v.h.map(h => [h[0], h[1]])})),
+  tail: FX.TAIL, size: names(FX.SIZE), bang: FX.BANG
+}});
+</script></body></html>

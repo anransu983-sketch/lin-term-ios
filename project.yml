@@ -18,6 +18,10 @@ targets:
       - path: core/generated
         includes:
           - "*.swift"
+      # 背景动画的引擎和录音，整个文件夹原样进包
+      - path: Fx
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: SwiftTerm
     info:
@@ -26,8 +30,8 @@ targets:
         CFBundleDisplayName: 琳终端
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations: [zh-Hans]
-        CFBundleShortVersionString: "1.2.0"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "1.3.0"
+        CFBundleVersion: "7"
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -50,8 +54,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.suanran.linterm
         PRODUCT_NAME: LinTerm
-        MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "1.3.0"
+        CURRENT_PROJECT_VERSION: "7"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

@@ -59,7 +59,7 @@ struct ScriptsPage: View {
 
     private func actions(_ script: TermScript) -> ScriptCardActions {
         ScriptCardActions(
-            run: { go(script, autostart: true) },
+            run: { go(script, autostart: !script.needsChoice) },
             result: { go(script, autostart: false) },
             pick: { if hosts.hosts.isEmpty { addHost() } else { picking = script } },
             edit: { if case .custom(let custom) = script { editing = custom } })
@@ -146,7 +146,7 @@ struct ScriptsPage: View {
     private var list: some View {
         VStack(alignment: .leading, spacing: 7) {
             group("体检", [.tool(.tq), .tool(.ecs), .tool(.ipq), .tool(.nq)])
-            group("部署", [.tool(.cf)])
+            group("部署和调优", [.tool(.cf), .tool(.tune)])
             if !store.customs.isEmpty {
                 group("我的脚本", store.customs.map(TermScript.custom))
             }
@@ -252,7 +252,7 @@ private struct ScriptStageCard: View {
                              ?? info.script.purpose)
                             .font(.subheadline).foregroundStyle(TermTheme.sub)
                             .lineLimit(1)
-                        Label("开跑", systemImage: "play.fill")
+                        Label(info.script.needsChoice ? "选方式" : "开跑", systemImage: "play.fill")
                             .font(.body.bold()).foregroundStyle(Color(hex: 0x0A1226))
                             .padding(.horizontal, 24)
                             .frame(height: 44)
@@ -341,7 +341,9 @@ private struct RunButton<Label: View>: View {
         Button(action: action) { label.contentShape(Rectangle()) }
             .buttonStyle(PressStyle(scale: 0.96))
             .accessibilityLabel(info.status == .running
-                                ? "查看 \(info.script.name) 的进度" : "运行 \(info.script.name)")
+                                ? "查看 \(info.script.name) 的进度"
+                                : info.script.needsChoice ? "打开 \(info.script.name)"
+                                : "运行 \(info.script.name)")
             .accessibilityHint("在 \(info.hostName) 上")
     }
 }

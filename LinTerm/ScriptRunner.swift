@@ -6,7 +6,7 @@ enum TermScript: Identifiable, Hashable {
     case tool(OneClickTool)
     case custom(CustomScript)
 
-    static let builtin: [OneClickTool] = [.tq, .ecs, .ipq, .nq, .cf]
+    static let builtin: [OneClickTool] = [.tq, .ecs, .ipq, .nq, .cf, .tune]
 
     var id: String {
         switch self {
@@ -43,9 +43,12 @@ enum TermScript: Identifiable, Hashable {
         case .tool(.ecs): return "约 7 分钟"
         case .tool(.ipq), .tool(.cf): return "约 2–3 分钟"
         case .tool(.nq): return "约 5–15 分钟"
-        case .tool(.tune), .custom: return nil
+        case .tool(.tune): return "三种方式"
+        case .custom: return nil
         }
     }
+    /// 调优要先选方式再确认，点大图标只打开页面，不直接跑。
+    var needsChoice: Bool { self == .tool(.tune) }
     var icon: String {
         switch self {
         case .tool(.tq): return "ico-tq"
@@ -64,7 +67,8 @@ enum TermScript: Identifiable, Hashable {
         case .tool(.ipq): return 0x7DD3FC
         case .tool(.nq): return 0xFDE68A
         case .tool(.cf): return 0x93C5FD
-        case .tool(.tune), .custom: return 0xC4B5FD
+        case .tool(.tune): return 0x5EEAD4
+        case .custom: return 0xC4B5FD
         }
     }
 }
@@ -221,7 +225,7 @@ final class ScriptRunner: ObservableObject {
     /// 回到脚本页或回到前台时，继续跟进还在跑的脚本。
     func resume() {
         for host in SshHostStore.shared.hosts {
-            for script in store.scripts + [.tool(.tune)]
+            for script in store.scripts
             where store.status(script, on: host) == .running {
                 let key = ScriptStore.key(script, host)
                 if tasks[key] == nil { refresh(script, on: host) }
