@@ -3,8 +3,14 @@ on: { workflow_dispatch: {} }
 permissions: { contents: read }
 jobs:
   check:
-    runs-on: macos-15
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, triple: aarch64-apple-ios-sim, arch: arm64 }
+          - { os: macos-15-intel, triple: x86_64-apple-ios, arch: x86_64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -13,14 +19,14 @@ jobs:
             core/target
             core/generated
             ~/.cargo/registry
-          key: core-sim-${{ hashFiles('core/**/*.rs', 'core/Cargo.lock') }}
+          key: core-${{ matrix.arch }}-${{ hashFiles('core/**/*.rs', 'core/Cargo.lock') }}
       - name: Rust core (simulator)
         run: |
           cd core; export IPHONEOS_DEPLOYMENT_TARGET=17.0
-          rustup target add aarch64-apple-ios-sim
-          cargo build --release --locked --lib --target aarch64-apple-ios-sim
+          rustup target add ${{ matrix.triple }}
+          cargo build --release --locked --lib --target ${{ matrix.triple }}
           if [ ! -f generated/module.modulemap ]; then
-            cargo run --locked --features bindgen --bin uniffi-bindgen -- generate --language swift --no-format --out-dir generated target/aarch64-apple-ios-sim/release/liblinterm_core.a
+            cargo run --locked --features bindgen --bin uniffi-bindgen -- generate --language swift --no-format --out-dir generated target/${{ matrix.triple }}/release/liblinterm_core.a
             mv generated/linterm_coreFFI.modulemap generated/module.modulemap
           fi
       - run: |
@@ -30,7 +36,7 @@ jobs:
       - name: Build
         run: |
           set +e
-          xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath dd build-for-testing > /tmp/b.log 2>&1; rc=$?
+          xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=${{ matrix.arch }} -derivedDataPath dd build-for-testing > /tmp/b.log 2>&1; rc=$?
           grep -E "error:|warning: .*LinTerm/|BUILD" /tmp/b.log | sort -u | head -80; [ $rc = 0 ] || tail -20 /tmp/b.log; exit $rc
       - name: UI tests
         run: |
@@ -44,7 +50,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: check
+          name: check-${{ matrix.arch }}
           path: |
             /tmp/shots
             /tmp/shots-small
