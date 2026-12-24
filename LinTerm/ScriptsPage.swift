@@ -316,7 +316,7 @@ private struct ScriptRow: View {
                     Spacer()
                     StatusText(status: info.status).allowsHitTesting(false)
                 }
-                .padding(.leading, 98).padding(.trailing, 14)
+                .padding(.leading, 90).padding(.trailing, 14)
             }
             .frame(height: 82)
             ResultButton(info: info, size: 34, action: actions.result)

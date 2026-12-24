@@ -134,6 +134,7 @@ struct OneClickView: View {
             linkBox(state.vless, openTitle: nil)
         }
         if !state.tail.isEmpty {
+            // 输出短就按内容高度，长了再固定高度滚动。
             ScrollView {
                 Text(state.tail)
                     .font(.caption.monospaced())
@@ -142,7 +143,8 @@ struct OneClickView: View {
                     .textSelection(.enabled)
             }
             .defaultScrollAnchor(.bottom)
-            .frame(height: 280)
+            .frame(height: state.tail.split(separator: "\n", omittingEmptySubsequences: false).count > 6
+                   || state.tail.count > 240 ? 280 : 130)
             .padding(12)
             .background(TermDark.bg, in: RoundedRectangle(cornerRadius: 14))
         }

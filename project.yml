@@ -1,5 +1,6 @@
 name: LinTerm
 options:
+  developmentLanguage: zh-Hans
   bundleIdPrefix: com.suanran
   deploymentTarget:
     iOS: "17.0"
@@ -23,8 +24,10 @@ targets:
       path: LinTerm/Info.plist
       properties:
         CFBundleDisplayName: 琳终端
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans]
         CFBundleShortVersionString: "1.2.0"
-        CFBundleVersion: "5"
+        CFBundleVersion: "6"
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -48,7 +51,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.suanran.linterm
         PRODUCT_NAME: LinTerm
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "5"
+        CURRENT_PROJECT_VERSION: "6"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

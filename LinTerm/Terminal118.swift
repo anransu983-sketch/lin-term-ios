@@ -527,6 +527,11 @@ struct SshTerminalListView: View {
             }
             .id(page)
             .scrollDismissesKeyboard(.interactively)
+            // 没有导航栏，内容上滑时别叠到状态栏的时间上。
+            .overlay(alignment: .top) {
+                TermTheme.bg.frame(height: 0)
+                    .background(TermTheme.bg.ignoresSafeArea(edges: .top))
+            }
             VStack {
                 Spacer()
                 tabBar
@@ -1059,7 +1064,7 @@ struct SshHostEditView: View {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     label("端口")
-                    TextField("", value: $host.port, format: .number,
+                    TextField("", value: $host.port, format: .number.grouping(.never),
                               prompt: Text("22").foregroundColor(TermTheme.sub))
                         .keyboardType(.numberPad)
                         .termField()
@@ -1074,7 +1079,7 @@ struct SshHostEditView: View {
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     label("带宽 Mbps")
-                    TextField("", value: $host.bw, format: .number,
+                    TextField("", value: $host.bw, format: .number.grouping(.never),
                               prompt: Text("1000").foregroundColor(TermTheme.sub))
                         .keyboardType(.numberPad)
                         .termField()
@@ -1319,7 +1324,7 @@ struct SshTerminalView: View {
                     .font(.subheadline.bold()).foregroundStyle(TermDark.text)
                     .lineLimit(1)
                 Spacer()
-                Text(session.connected ? "已连接" : session.status)
+                Text(session.connected ? "已连接" : (session.connecting ? "连接中" : session.status))
                     .font(.caption2)
                     .foregroundStyle(session.connected
                                      ? TermDark.ok
