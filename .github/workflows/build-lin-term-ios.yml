@@ -1,6 +1,6 @@
 name: build-lin-term-ios
 on: { workflow_dispatch: {} }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   check:
     strategy:
@@ -55,3 +55,12 @@ jobs:
             /tmp/shots
             /tmp/shots-small
             /tmp/*.log
+      - name: Push shots
+        if: always()
+        run: |
+          rm -rf /tmp/o; mkdir -p /tmp/o; cd /tmp/o; git init -q
+          for d in /tmp/shots /tmp/shots-small; do [ -d $d ] && cp -R $d . ; done
+          cp /tmp/*.log . || true
+          find . -name '*.png' -exec sips -Z 1100 {} \; >/dev/null
+          git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out-${{ matrix.arch }}
