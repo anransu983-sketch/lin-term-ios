@@ -2,7 +2,7 @@ set -eu
 mkdir -p /tmp/sshd/bin; cd /tmp/sshd
 ssh-keygen -q -t ed25519 -N '' -f host; ssh-keygen -q -t ed25519 -N '' -f client
 cp client.pub auth; printf %s "$(id -un)" > user
-printf '#!/bin/sh\nexec /usr/bin/mktemp -d /tmp/tmp.XXXXXXXX\n' > bin/mktemp; chmod +x bin/mktemp
+printf '#!/bin/sh\nexec /usr/bin/mktemp -d /tmp/tmp.XXXXXXXX\n' > bin/mktemp; printf '#!/bin/sh\nexec "$@"\n' > bin/nohup; chmod +x bin/mktemp bin/nohup
 cat > cfg <<X
 Port 2222
 ListenAddress 127.0.0.1
