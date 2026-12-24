@@ -1,0 +1,30 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination id=2978A693-2515-46F6-B846-81E54FCE13CD -derivedDataPath dd test-without-building "-only-testing:UITests/FlowTests/testB_flow"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  SwiftTerm: https://github.com/migueldeicaza/SwiftTerm @ 8840e35
+  swift-argument-parser: https://github.com/apple/swift-argument-parser @ 1.8.2
+  swift-system: https://github.com/apple/swift-system @ 1.8.1
+  Subprocess: https://github.com/swiftlang/swift-subprocess @ 426790f
+
+2026-12-24 14:18:23.970799+0000 UITests-Runner[18034:63287] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-24 14:18:23.983960+0000 UITests-Runner[18034:63287] [Default] Running tests...
+2026-12-24 14:18:56.888029+0000 UITests-Runner[18034:64226] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-24 14:19:16.951725+0000 UITests-Runner[18034:63287] [General] CA Telemetry timedout after 20 seconds due to app launch has not reached all responsive milestones
+2026-12-24 14:19:16.953974+0000 UITests-Runner[18034:66699] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-24 14:25:06.586 xcodebuild[14743:51376] [MT] IDETestOperationsObserverDebug: 724.968 elapsed -- Testing started completed.
+2026-12-24 14:25:06.591 xcodebuild[14743:51376] [MT] IDETestOperationsObserverDebug: 0.010 sec, +0.010 sec -- start
+2026-12-24 14:25:06.592 xcodebuild[14743:51376] [MT] IDETestOperationsObserverDebug: 724.968 sec, +724.958 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_14-13-00-+0000.xcresult
+
+Testing failed:
+	UITests-Runner (18034) encountered an error (Early unexpected exit, operation never finished bootstrapping - no restart will be attempted. (Underlying Error: Test crashed with signal kill before starting test execution.))
+
+** TEST EXECUTE FAILED **
+
+Testing started
