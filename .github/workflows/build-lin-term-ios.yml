@@ -63,4 +63,4 @@ jobs:
           cp /tmp/*.log . || true
           find . -name '*.png' -exec sips -Z 1100 {} \; >/dev/null
           git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out-${{ matrix.arch }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out2-${{ matrix.arch }}

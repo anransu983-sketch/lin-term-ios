@@ -48,3 +48,13 @@ schemes:
       targets: [UITests]
 """).replace("        CODE_SIGNING_ALLOWED: NO\n        CODE_SIGNING_REQUIRED: NO\n",'        CODE_SIGN_IDENTITY: "-"\n')
 open(p,'w').write(s)
+# 持续动画会让 XCUITest 一直等不到空闲，检查时停掉
+def sub(p,a,b):
+    s=open(p).read(); assert a in s,a; open(p,'w').write(s.replace(a,b))
+L='LinTerm/TermLook.swift'
+sub(L,'paused: reduceMotion || scenePhase != .active)','paused: true)')
+sub(L,'                guard !reduceMotion else { return }\n                while !Task','                guard reduceMotion else { return }\n                while !Task')
+sub(L,'        if active {\n            phaseAnimator','        if active && active != active {\n            phaseAnimator')
+sub(L,'while !reduceMotion {','while reduceMotion {')
+sub('LinTerm/ScriptsPage.swift','.onAppear { spinning = true }','')
+sub('LinTerm/Terminal118.swift','.onAppear { turning = true }','')
