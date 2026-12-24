@@ -1,0 +1,111 @@
+import XCTest
+
+final class FlowTests: XCTestCase {
+    let app = XCUIApplication()
+    let small = ProcessInfo.processInfo.environment["SMALL"] == "1"
+
+    override func setUp() { continueAfterFailure = true; app.launchEnvironment["SEED"] = "1" }
+
+    func shot(_ name: String) {
+        let dir = small ? "/tmp/shots-small" : "/tmp/shots"
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+    }
+    func text(_ part: String) -> XCUIElement {
+        app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+    func button(_ start: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+    }
+    func wait(_ e: XCUIElement, _ t: TimeInterval = 20, _ why: String = "", line: UInt = #line) {
+        let ok = e.waitForExistence(timeout: t)
+        if !ok { shot("fail-line\(line)") }
+        XCTAssertTrue(ok, why, line: line)
+    }
+    func back() { app.navigationBars.buttons.element(boundBy: 0).tap(); sleep(1) }
+    func look(_ layout: String?, _ skin: String?) {
+        app.buttons["外观：换排版和背景"].tap()
+        wait(app.staticTexts["外观"])
+        if let layout { app.buttons[layout].tap() }
+        if let skin { app.buttons[skin].tap() }
+        sleep(1)
+    }
+    func closeSheet() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap(); sleep(1)
+    }
+
+    func testA_looks() {
+        app.launchEnvironment["RESET"] = "1"
+        app.launch()
+        sleep(3); shot("01-servers-cream")
+        app.buttons["脚本"].tap(); sleep(2); shot("02-grid-cream")
+        app.swipeUp(); sleep(1); shot("03-grid-bottom")
+        app.swipeDown()
+        for (i, pair) in [("舞台", "纯黑"), ("清单", "浅粉"), ("舞台", "抹茶"), ("清单", "纯黑"), ("宫格", "纯黑"), ("宫格", "抹茶"), ("宫格", "浅粉")].enumerated() {
+            look(pair.0, pair.1)
+            if i == 0 { shot("10-look-sheet") }
+            closeSheet(); shot("1\(i + 1)-\(pair.0)-\(pair.1)")
+        }
+        app.buttons["服务器"].tap(); sleep(1); shot("20-servers-rose")
+        app.buttons["迁移"].tap(); sleep(1); shot("21-migration-rose")
+        app.buttons["服务器"].tap(); sleep(1)
+        look(nil, "纯黑"); closeSheet(); shot("22-servers-black")
+        app.buttons["编辑"].tap(); sleep(1); shot("23-edit-black")
+        app.buttons["取消"].firstMatch.tap(); sleep(1)
+        // 重开后记住选择
+        look(nil, "抹茶"); closeSheet()
+        app.launchEnvironment["RESET"] = nil
+        app.terminate(); app.launch(); sleep(2); shot("24-relaunch-tea")
+    }
+
+    func testB_flow() throws {
+        try XCTSkipIf(small)
+        app.launchEnvironment["RESET"] = "1"
+        app.launch()
+        wait(app.buttons["连接 东京 01"]); app.buttons["连接 东京 01"].tap()
+        wait(app.buttons["信任并连接"]); shot("30-connecting"); app.buttons["信任并连接"].tap()
+        wait(app.staticTexts["已连接"]); sleep(2); shot("31-connected"); back()
+
+        app.buttons["脚本"].tap(); sleep(1)
+        // 没跑过
+        button("查看 融合怪").tap(); wait(text("还没有跑过融合怪")); shot("32-empty"); back()
+        // CF 倒数取消
+        button("运行 一键 CF").tap(); wait(app.buttons["取消"], 3); shot("33-cf-countdown"); app.buttons["取消"].tap()
+        wait(text("已取消")); back()
+        // 换 VPS：另一台没信任过，要问指纹
+        button("TcpQuality 在").tap(); wait(app.buttons["洛杉矶 02"]); shot("34-picker"); app.buttons["洛杉矶 02"].tap(); sleep(1)
+        XCTAssertTrue(app.buttons["TcpQuality 在 洛杉矶 02 上跑"].exists)
+        button("查看 TcpQuality").tap(); wait(app.buttons["信任并继续"]); shot("35-fp"); app.buttons["信任并继续"].tap()
+        wait(text("还没有跑过 TQ")); back()
+        // 自定义：跑完，中途返回
+        app.swipeUp(); sleep(1)
+        button("运行 更新系统").tap(); wait(app.buttons["停止"]); sleep(2); shot("36-running"); back(); sleep(1); shot("37-grid-running")
+        button("查看 更新系统").tap(); wait(text("已跑完，输出在下面")); wait(text("all done")); shot("38-done"); back(); shot("39-grid-done")
+        // 停止
+        button("运行 长任务").tap(); wait(app.buttons["停止"]); sleep(3); app.buttons["停止"].tap()
+        wait(text("已停止")); shot("40-stopped"); back()
+        // 出错
+        button("运行 会出错").tap(); wait(text("退出码 3")); shot("41-failed"); back()
+        // 新加一个
+        app.swipeUp()
+        app.buttons["＋ 添加自己的脚本"].tap(); wait(app.buttons["保存"])
+        app.buttons["保存"].tap(); wait(text("还没填名字"))
+        app.textFields.firstMatch.tap(); app.textFields.firstMatch.typeText("mine")
+        app.textViews.firstMatch.tap(); app.textViews.firstMatch.typeText("echo \"a -- b\" '$HOME'\necho $((20+3))")
+        shot("42-form"); app.buttons["保存"].tap(); sleep(1); app.swipeUp()
+        button("运行 mine").tap(); wait(text("已跑完")); wait(text("a -- b $HOME")); wait(text("23")); shot("43-mine"); back()
+        // 编辑、删除
+        app.buttons["编辑"].allElementsBoundByIndex.last?.tap(); wait(app.buttons["删除这个脚本"]); app.swipeUp()
+        app.buttons["删除这个脚本"].tap(); wait(app.alerts.buttons["删除"]); app.alerts.buttons["删除"].tap(); sleep(1)
+        XCTAssertFalse(button("运行 mine").exists)
+        // 舞台、清单里也能点
+        app.swipeDown(); app.swipeDown()
+        look("清单", nil); closeSheet()
+        button("查看 融合怪").tap(); wait(text("还没有跑过融合怪")); back()
+        look("舞台", nil); closeSheet()
+        app.buttons["融合怪"].tap(); sleep(1); shot("44-stage-2")
+        button("查看 融合怪").tap(); wait(text("还没有跑过融合怪")); back()
+        // 调优页
+        app.buttons["服务器"].tap(); sleep(1); app.buttons["调优"].tap(); wait(text("还没调优过")); shot("45-tune")
+    }
+}

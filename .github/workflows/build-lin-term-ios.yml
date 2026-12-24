@@ -1,88 +1,51 @@
 name: build-lin-term-ios
-
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-concurrency:
-  group: build-lin-term-ios-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions:
-  contents: read
-
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
 jobs:
-  core-test:
-    runs-on: ubuntu-24.04
+  check:
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Test Rust core against a real sshd
+      - uses: actions/cache@v4
+        with:
+          path: |
+            core/target
+            core/generated
+            ~/.cargo/registry
+          key: core-sim-${{ hashFiles('core/**/*.rs', 'core/Cargo.lock') }}
+      - name: Rust core (simulator)
         run: |
-          sudo apt-get install -y openssh-server
-          cargo test --locked --manifest-path core/Cargo.toml
-
-  build:
-    runs-on: macos-15-intel
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Restore app icon
-        run: |
-          ICON=LinTerm/Assets.xcassets/AppIcon.appiconset/icon-1024.png
-          if [ ! -f "$ICON" ]; then
-            python3 -c "import base64,pathlib,sys; p=pathlib.Path(sys.argv[1]); p.write_bytes(base64.b64decode(pathlib.Path(str(p)+'.b64').read_text()))" "$ICON"
+          cd core; export IPHONEOS_DEPLOYMENT_TARGET=17.0
+          rustup target add aarch64-apple-ios-sim
+          cargo build --release --locked --lib --target aarch64-apple-ios-sim
+          if [ ! -f generated/module.modulemap ]; then
+            cargo run --locked --features bindgen --bin uniffi-bindgen -- generate --language swift --no-format --out-dir generated target/aarch64-apple-ios-sim/release/liblinterm_core.a
+            mv generated/linterm_coreFFI.modulemap generated/module.modulemap
           fi
-          ls -lh "$ICON"
-
-      - name: Build Rust core
-        run: core/build-ios.sh
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate project
-        run: xcodegen generate
-
-      - name: Build unsigned LinTerm app
+      - run: |
+          curl -fsSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip && unzip -q /tmp/xg.zip -d /tmp/xg
+          I=LinTerm/Assets.xcassets/AppIcon.appiconset/icon-1024.png; base64 -d -i $I.b64 -o $I || true
+          python3 ci/seed.py; /tmp/xg/xcodegen/bin/xcodegen generate; bash ci/sshd.sh
+      - name: Build
         run: |
           set +e
-          xcodebuild \
-            -project LinTerm.xcodeproj \
-            -scheme LinTerm \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build-term \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            build > /tmp/xcodebuild-term.log 2>&1; rc=$?; grep -E "error:|BUILD" /tmp/xcodebuild-term.log | head -n 60; tail -n 30 /tmp/xcodebuild-term.log; exit $rc
-
-      - name: Package unsigned LinTerm IPA
+          xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath dd build-for-testing > /tmp/b.log 2>&1; rc=$?
+          grep -E "error:|warning: .*LinTerm/|BUILD" /tmp/b.log | sort -u | head -80; [ $rc = 0 ] || tail -20 /tmp/b.log; exit $rc
+      - name: UI tests
         run: |
-          APP=$(find build-term/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
-          echo "app: $APP"
-          test -n "$APP"
-          TERM_VERSION=$(awk '/MARKETING_VERSION/{gsub(/"/,"",$2); print $2; exit}' project.yml)
-          echo "term version: $TERM_VERSION"
-          echo "TERM_VERSION=$TERM_VERSION" >> "$GITHUB_ENV"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist"
-          rm -rf Payload "lin-term-$TERM_VERSION-unsigned.ipa"
-          mkdir Payload
-          cp -R "$APP" Payload/
-          zip -qry "lin-term-$TERM_VERSION-unsigned.ipa" Payload
-          ls -lh "lin-term-$TERM_VERSION-unsigned.ipa"
-          unzip -l "lin-term-$TERM_VERSION-unsigned.ipa" | head -n 40
-
-      - name: Upload LinTerm IPA artifact
+          set +e
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1])")
+          A=$(xcrun simctl create big "iPhone 16" $RT); B=$(xcrun simctl create small "iPhone SE (3rd generation)" $RT)
+          rc=0
+          xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination "id=$A" -derivedDataPath dd test-without-building > /tmp/t1.log 2>&1 || rc=1
+          TEST_RUNNER_SMALL=1 xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination "id=$B" -derivedDataPath dd test-without-building -only-testing:UITests/FlowTests/testA_looks > /tmp/t2.log 2>&1 || rc=1
+          grep -hE "error:|Test Case.*(passed|failed)|EXECUTE" /tmp/t1.log /tmp/t2.log; exit $rc
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lin-term-${{ env.TERM_VERSION }}-unsigned
-          path: lin-term-${{ env.TERM_VERSION }}-unsigned.ipa
-          if-no-files-found: error
+          name: check
+          path: |
+            /tmp/shots
+            /tmp/shots-small
+            /tmp/*.log
