@@ -1,0 +1,32 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination id=020C070D-DE55-4A33-8065-F14621D1F1BB -derivedDataPath dd test-without-building
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-system: https://github.com/apple/swift-system @ 1.8.1
+  Subprocess: https://github.com/swiftlang/swift-subprocess @ 426790f
+  SwiftTerm: https://github.com/migueldeicaza/SwiftTerm @ 8840e35
+  swift-argument-parser: https://github.com/apple/swift-argument-parser @ 1.8.2
+
+2026-12-24 13:49:32.701729+0000 UITests-Runner[20562:68650] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-24 13:49:32.718504+0000 UITests-Runner[20562:68650] [Default] Running tests...
+2026-12-24 13:50:39.316949+0000 UITests-Runner[20562:68650] [Default] Failed to initialize for UI testing: Error Domain=XCTDaemonErrorDomain Code=18 "Timed out waiting for AX loaded notification" UserInfo={NSLocalizedDescription=Timed out waiting for AX loaded notification}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_13-41-55-+0000.xcresult
+
+2026-12-24 13:53:10.063 xcodebuild[14107:49366] [MT] IDETestOperationsObserverDebug: 674.033 elapsed -- Testing started completed.
+2026-12-24 13:53:10.065 xcodebuild[14107:49366] [MT] IDETestOperationsObserverDebug: 0.003 sec, +0.003 sec -- start
+2026-12-24 13:53:10.065 xcodebuild[14107:49366] [MT] IDETestOperationsObserverDebug: 674.033 sec, +674.030 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_13-41-55-+0000.xcresult
+
+Testing failed:
+	UITests-Runner (20562) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+
+** TEST EXECUTE FAILED **
+
+Testing started
