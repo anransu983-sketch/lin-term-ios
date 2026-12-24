@@ -10,3 +10,4 @@
 - CI（`.github/workflows/build-lin-term-ios.yml`）在 push 到 main 时构建未签名 IPA artifact；安装用自己的证书签名后装机。
 - 应用内更新检查仍读公开仓 `lin-ios-releases` 的 `terminal-version.json`，发版 IPA 与 BariStore 源 `apps.json` 也仍在该仓，本仓只放源码。
 - 服务器凭据只存本机 Keychain（service `com.suanran.linterm.tokens`），源码与仓库不含任何服务器密码、私钥或令牌。
+- 1.1.2 (4)：RSA 私钥改用 rsa-sha2-256/512 登录（`RsaSha2.swift`，Citadel 自带的只有 SHA-1）；支持 OpenSSH 格式的 ECDSA 私钥；连接失败时把每次尝试的完整原因写进终端屏幕；一键工具登录成功后命令失败，不再换认证方式重跑。

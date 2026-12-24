@@ -289,20 +289,30 @@ enum SshExec {
                 NSLocalizedDescriptionKey: "缺少服务器地址，请编辑服务器补全"])
         }
         let attempts = try SshAuth.attempts(host: host)
-        var lastError: Error?
-        for auth in attempts {
+        var failures: [String] = []
+        for attempt in attempts {
             do {
-                return try await runOnce(host: host, address: address, auth: auth,
+                return try await runOnce(host: host, address: address, auth: attempt.method,
                                          command: command, timeoutSec: timeoutSec,
                                          confirm: confirm)
+            } catch let failure as LoginFailure {
+                // 只有登录没成功才换认证方式。登录后命令失败不能重试，否则会把命令再跑一遍。
+                let reason = SshErrorText.describe(failure.underlying, address: address)
+                failures.append("\(attempt.label)：\(reason)")
+                if SshErrorText.isFatal(failure.underlying) { break }
+            } catch is CancellationError {
+                throw CancellationError()
             } catch {
-                lastError = error
-                // 指纹被拒/变化不换认证重试，直接抛
-                if (error as NSError).code == 21 { throw error }
+                throw NSError(domain: "ssh", code: (error as NSError).code, userInfo: [
+                    NSLocalizedDescriptionKey: SshErrorText.describe(error, address: address)])
             }
         }
-        throw lastError ?? NSError(domain: "ssh", code: 22, userInfo: [
-            NSLocalizedDescriptionKey: "连接失败"])
+        throw NSError(domain: "ssh", code: 22, userInfo: [
+            NSLocalizedDescriptionKey: "连接失败：" + failures.joined(separator: "；")])
+    }
+
+    private struct LoginFailure: Error {
+        let underlying: Error
     }
 
     private static func runOnce(host: SshHost, address: String,
@@ -317,7 +327,16 @@ enum SshExec {
             host: address, port: host.port,
             authenticationMethod: { auth },
             hostKeyValidator: .custom(validator))
-        let client = try await SSHClient.connect(to: settings)
+        let client: SSHClient
+        do {
+            client = try await SSHClient.connect(to: settings)
+        } catch {
+            if validator.rejected {
+                throw NSError(domain: "ssh", code: 21, userInfo: [
+                    NSLocalizedDescriptionKey: "主机指纹校验未通过，已在认证前断开"])
+            }
+            throw LoginFailure(underlying: error)
+        }
         do {
             let out = try await withThrowingTaskGroup(of: String.self) { group in
                 group.addTask {
@@ -354,10 +373,6 @@ enum SshExec {
             return out
         } catch {
             try? await client.close()
-            if validator.rejected {
-                throw NSError(domain: "ssh", code: 21, userInfo: [
-                    NSLocalizedDescriptionKey: "主机指纹校验未通过，已在认证前断开"])
-            }
             throw error
         }
     }

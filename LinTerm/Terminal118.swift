@@ -230,24 +230,26 @@ final class FingerprintValidator: NIOSSHClientServerAuthenticationDelegate, @unc
 enum SshAuth {
     /// 认证尝试顺序：私钥模式优先用钥、密码兜底（梦盒 authMode=key 语义）；
     /// 密码模式只用密码。旧存档密码存在 secretKey 里，一并兼容。
-    static func attempts(host: SshHost) throws -> [SSHAuthenticationMethod] {
+    static func attempts(host: SshHost) throws -> [SshAuthAttempt] {
         let secret = Keychain.get(host.secretKey) ?? ""
         let password = Keychain.get(host.passwordKey) ?? ""
         let keyPass = Keychain.get(host.keyPassKey) ?? ""
-        var out: [SSHAuthenticationMethod] = []
+        var out: [SshAuthAttempt] = []
         if host.useKey {
             if !secret.isEmpty {
-                out.append(try keyAuth(host: host, pem: secret, keyPass: keyPass))
+                out += try keyAttempts(host: host, pem: secret, keyPass: keyPass)
             }
             let pw = !password.isEmpty ? password
                 : (secret.contains("PRIVATE KEY") ? "" : secret)
             if !pw.isEmpty {
-                out.append(.passwordBased(username: host.user, password: pw))
+                out.append(SshAuthAttempt(
+                    label: "密码", method: .passwordBased(username: host.user, password: pw)))
             }
         } else {
             let pw = !password.isEmpty ? password : secret
             if !pw.isEmpty {
-                out.append(.passwordBased(username: host.user, password: pw))
+                out.append(SshAuthAttempt(
+                    label: "密码", method: .passwordBased(username: host.user, password: pw)))
             }
         }
         guard !out.isEmpty else {
@@ -257,28 +259,52 @@ enum SshAuth {
         return out
     }
 
-    static func keyAuth(host: SshHost, pem: String,
-                        keyPass: String) throws -> SSHAuthenticationMethod {
+    static func keyAttempts(host: SshHost, pem: String,
+                            keyPass: String) throws -> [SshAuthAttempt] {
+        func ed25519(_ key: Curve25519.Signing.PrivateKey) -> [SshAuthAttempt] {
+            [SshAuthAttempt(label: "Ed25519 私钥",
+                            method: .ed25519(username: host.user, privateKey: key))]
+        }
+        func p256(_ key: P256.Signing.PrivateKey) -> [SshAuthAttempt] {
+            [SshAuthAttempt(label: "ECDSA P-256 私钥",
+                            method: .p256(username: host.user, privateKey: key))]
+        }
+        func p384(_ key: P384.Signing.PrivateKey) -> [SshAuthAttempt] {
+            [SshAuthAttempt(label: "ECDSA P-384 私钥",
+                            method: .p384(username: host.user, privateKey: key))]
+        }
+        func p521(_ key: P521.Signing.PrivateKey) -> [SshAuthAttempt] {
+            [SshAuthAttempt(label: "ECDSA P-521 私钥",
+                            method: .p521(username: host.user, privateKey: key))]
+        }
         guard let block = extractPemBlock(from: pem) else {
             throw NSError(domain: "ssh", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: "私钥格式不支持（未找到有效的 -----BEGIN ... PRIVATE KEY----- 块）"])
         }
         let decKey = keyPass.isEmpty ? nil : Data(keyPass.utf8)
 
-        // 1. OpenSSH 格式（Ed25519 / RSA，支持加密与非加密）
+        // 1. OpenSSH 格式（Ed25519 / RSA / ECDSA，支持加密与非加密）
         if block.label == "OPENSSH PRIVATE KEY" {
             let cleanOpenSSH = "-----BEGIN OPENSSH PRIVATE KEY-----\n\(block.base64)\n-----END OPENSSH PRIVATE KEY-----"
             if let key = try? Curve25519.Signing.PrivateKey(
                 sshEd25519: cleanOpenSSH, decryptionKey: decKey) {
-                return .ed25519(username: host.user, privateKey: key)
+                return ed25519(key)
             }
-            if let key = try? Insecure.RSA.PrivateKey(
-                sshRsa: cleanOpenSSH, decryptionKey: decKey) {
-                return .rsa(username: host.user, privateKey: key)
+            switch try? OpenSshPrivateKey.parse(pem: cleanOpenSSH, passphrase: decKey) {
+            case .rsa:
+                if let rsa = try? RsaLogin.attempts(username: host.user,
+                                                    openSshPem: cleanOpenSSH,
+                                                    passphrase: decKey) {
+                    return rsa
+                }
+            case .p256(let key): return p256(key)
+            case .p384(let key): return p384(key)
+            case .p521(let key): return p521(key)
+            case nil: break
             }
             throw NSError(domain: "ssh", code: 2, userInfo: [
                 NSLocalizedDescriptionKey: decKey == nil
-                    ? "私钥解析失败（若私钥带口令请补填私钥口令，或确认是 ed25519/RSA）"
+                    ? "私钥解析失败（若私钥带口令请补填私钥口令，或确认是 Ed25519/RSA/ECDSA）"
                     : "私钥解析失败（私钥口令不对或算法不支持）"])
         }
 
@@ -302,8 +328,8 @@ enum SshAuth {
         if block.label == "RSA PRIVATE KEY" {
             do {
                 let openssh = try pkcs1RsaDerToOpenSSH(der)
-                let key = try Insecure.RSA.PrivateKey(sshRsa: openssh, decryptionKey: nil)
-                return .rsa(username: host.user, privateKey: key)
+                return try RsaLogin.attempts(username: host.user, openSshPem: openssh,
+                                             passphrase: nil)
             } catch {
                 throw NSError(domain: "ssh", code: 5, userInfo: [
                     NSLocalizedDescriptionKey: block.dekInfo != nil
@@ -316,16 +342,16 @@ enum SshAuth {
         if block.label == "PRIVATE KEY" {
             let cleanPem = "-----BEGIN PRIVATE KEY-----\n\(der.base64EncodedString())\n-----END PRIVATE KEY-----"
             if let key = try? P256.Signing.PrivateKey(pemRepresentation: cleanPem) {
-                return .p256(username: host.user, privateKey: key)
+                return p256(key)
             }
             if let key = try? P384.Signing.PrivateKey(pemRepresentation: cleanPem) {
-                return .p384(username: host.user, privateKey: key)
+                return p384(key)
             }
             if let key = try? P521.Signing.PrivateKey(pemRepresentation: cleanPem) {
-                return .p521(username: host.user, privateKey: key)
+                return p521(key)
             }
-            if let method = try? parsePkcs8Der(der, username: host.user) {
-                return method
+            if let attempts = try? parsePkcs8Der(der, username: host.user) {
+                return attempts
             }
             throw NSError(domain: "ssh", code: 6, userInfo: [
                 NSLocalizedDescriptionKey: "PKCS#8 私钥解析失败（仅支持 Ed25519 / RSA / ECDSA）"])
@@ -335,13 +361,13 @@ enum SshAuth {
         if block.label == "EC PRIVATE KEY" {
             let cleanPem = "-----BEGIN EC PRIVATE KEY-----\n\(der.base64EncodedString())\n-----END EC PRIVATE KEY-----"
             if let key = try? P256.Signing.PrivateKey(pemRepresentation: cleanPem) {
-                return .p256(username: host.user, privateKey: key)
+                return p256(key)
             }
             if let key = try? P384.Signing.PrivateKey(pemRepresentation: cleanPem) {
-                return .p384(username: host.user, privateKey: key)
+                return p384(key)
             }
             if let key = try? P521.Signing.PrivateKey(pemRepresentation: cleanPem) {
-                return .p521(username: host.user, privateKey: key)
+                return p521(key)
             }
             throw NSError(domain: "ssh", code: 7, userInfo: [
                 NSLocalizedDescriptionKey: "ECDSA 私钥解析失败（口令不对或曲线不支持）"])
@@ -600,7 +626,7 @@ enum SshAuth {
         }
     }
 
-    private static func parsePkcs8Der(_ der: Data, username: String) throws -> SSHAuthenticationMethod {
+    private static func parsePkcs8Der(_ der: Data, username: String) throws -> [SshAuthAttempt] {
         var top = DerReader(bytes: Array(der))
         var seq = try top.readSequence()
         _ = try seq.readInteger()
@@ -611,12 +637,13 @@ enum SshAuth {
             var inner = DerReader(bytes: Array(privOctets))
             let seed = try inner.readOctetString()
             let key = try Curve25519.Signing.PrivateKey(rawRepresentation: seed)
-            return .ed25519(username: username, privateKey: key)
+            return [SshAuthAttempt(label: "Ed25519 私钥",
+                                   method: .ed25519(username: username, privateKey: key))]
         }
         if oid == [0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01] {
             let openssh = try pkcs1RsaDerToOpenSSH(privOctets)
-            let key = try Insecure.RSA.PrivateKey(sshRsa: openssh, decryptionKey: nil)
-            return .rsa(username: username, privateKey: key)
+            return try RsaLogin.attempts(username: username, openSshPem: openssh,
+                                         passphrase: nil)
         }
         throw NSError(domain: "ssh", code: 13)
     }
@@ -749,17 +776,19 @@ final class SshSession: ObservableObject {
             status = "缺少地址或凭据，请编辑服务器补全"
             return
         }
-        let attempts: [SSHAuthenticationMethod]
+        let attempts: [SshAuthAttempt]
         do {
             attempts = try SshAuth.attempts(host: host)
         } catch {
-            status = "连接失败：\(error.localizedDescription)"
+            let reason = SshErrorText.describe(error, address: address)
+            status = "连接失败：\(reason)"
+            printNotice(["连接失败：\(reason)"], generation: gen)
             return
         }
         status = "连接中…（先校验指纹，再认证）"
         task = Task { [weak self] in
-            var lastError: Error?
-            for auth in attempts {
+            var failures: [String] = []
+            for attempt in attempts {
                 guard let self, self.generation == gen, !Task.isCancelled else { return }
                 let validator = FingerprintValidator()
                 validator.onFingerprint = { [weak self] fp, blob in
@@ -772,7 +801,7 @@ final class SshSession: ObservableObject {
                 do {
                     let settings = SSHClientSettings(
                         host: address, port: host.port,
-                        authenticationMethod: { auth },
+                        authenticationMethod: { attempt.method },
                         hostKeyValidator: .custom(validator))
                     let client = try await SSHClient.connect(to: settings)
                     guard self.generation == gen else {
@@ -815,16 +844,43 @@ final class SshSession: ObservableObject {
                     }
                     return
                 } catch {
-                    lastError = error
-                    if validator.rejected { break }
                     if Task.isCancelled || self.generation != gen { return }
+                    // 指纹被拒时底层只报连接错误，这里还原成真正的原因。
+                    let reason = SshErrorText.describe(
+                        validator.rejected ? SshHostKeyRejected() : error, address: address)
+                    if self.connected {
+                        // 已经登录成功过，是会话结束或断线，不再换认证方式重连。
+                        self.status = "已断开"
+                        self.connected = false
+                        self.writer = nil
+                        self.printNotice(["连接已断开：\(reason)"], generation: gen)
+                        LinLog.shared.add("SSH", "连接已断开 \(host.name)：\(reason)")
+                        return
+                    }
+                    failures.append("\(attempt.label)：\(reason)")
+                    if validator.rejected || SshErrorText.isFatal(error) { break }
                 }
             }
-            if self?.generation == gen, let lastError {
-                self?.status = "连接失败：\(lastError.localizedDescription)"
-                self?.connected = false
-                LinLog.shared.add("SSH", "连接失败 \(host.name)：\(lastError.localizedDescription)")
+            guard let self, self.generation == gen, let last = failures.last else { return }
+            self.status = "连接失败：\(last)"
+            self.connected = false
+            self.printNotice(["连接失败，共尝试 \(failures.count) 次："]
+                + failures.enumerated().map { "\($0.offset + 1). \($0.element)" },
+                             generation: gen)
+            LinLog.shared.add("SSH", "连接失败 \(host.name)：\(failures.joined(separator: "；"))")
+        }
+    }
+
+    /// 把完整说明写进终端屏幕（顶栏只有一行，会截断）；可用“复制屏”带走。
+    private func printNotice(_ lines: [String], generation gen: Int) {
+        Task { [weak self] in
+            // 刚进页面就失败时终端视图还没排好版，等它有了尺寸再写。
+            for _ in 0..<20 where (self?.terminalView?.bounds.width ?? 0) <= 0 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
             }
+            guard let self, self.generation == gen else { return }
+            self.terminalView?.feed(
+                text: "\r\n\u{1B}[91m" + lines.joined(separator: "\r\n") + "\u{1B}[0m\r\n")
         }
     }
 
