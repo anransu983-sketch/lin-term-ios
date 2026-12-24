@@ -8,7 +8,6 @@ jobs:
       matrix:
         include:
           - { os: macos-15, triple: aarch64-apple-ios-sim, arch: arm64 }
-          - { os: macos-15-intel, triple: x86_64-apple-ios, arch: x86_64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
@@ -63,4 +62,4 @@ jobs:
           cp /tmp/*.log . || true
           find . -name '*.png' -exec sips -Z 1100 {} \; >/dev/null
           git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out3-${{ matrix.arch }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out4-${{ matrix.arch }}
