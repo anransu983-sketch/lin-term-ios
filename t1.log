@@ -1,0 +1,27 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination id=AE97DFF3-6D54-4BA7-828F-A84F85F0B542 -derivedDataPath dd test-without-building "-only-testing:UITests/FlowTests/testA_looks" "-only-testing:UITests/FlowTests/testC_dial"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-system: https://github.com/apple/swift-system @ 1.8.1
+  Subprocess: https://github.com/swiftlang/swift-subprocess @ 426790f
+  SwiftTerm: https://github.com/migueldeicaza/SwiftTerm @ 8840e35
+  swift-argument-parser: https://github.com/apple/swift-argument-parser @ 1.8.2
+
+2026-12-24 14:18:58.804554+0000 UITests-Runner[22336:73157] [UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-24 14:18:58.834961+0000 UITests-Runner[22336:73157] [Default] Running tests...
+2026-12-24 14:23:33.044 xcodebuild[16710:55924] [MT] IDETestOperationsObserverDebug: 845.434 elapsed -- Testing started completed.
+2026-12-24 14:23:33.046 xcodebuild[16710:55924] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2026-12-24 14:23:33.046 xcodebuild[16710:55924] [MT] IDETestOperationsObserverDebug: 845.434 sec, +845.434 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/lin-term-ios/lin-term-ios/dd/Logs/Test/Test-LinTerm-2026.12.24_14-09-27-+0000.xcresult
+
+Testing failed:
+	UITests-Runner (22336) encountered an error (Early unexpected exit, operation never finished bootstrapping - no restart will be attempted. (Underlying Error: Test crashed with signal kill before starting test execution.))
+
+** TEST EXECUTE FAILED **
+
+Testing started
