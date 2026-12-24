@@ -1,0 +1,286 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -sdk iphonesimulator -destination "generic/platform=iOS Simulator" ARCHS=x86_64 -derivedDataPath dd build-for-testing
+
+Build settings from command line:
+    ARCHS = x86_64
+    SDKROOT = iphonesimulator18.5
+
+Resolve Package Graph
+
+Fetching from https://github.com/migueldeicaza/SwiftTerm
+
+Fetching from https://github.com/swiftlang/swift-subprocess
+
+Fetching from https://github.com/apple/swift-system
+
+Fetching from https://github.com/apple/swift-argument-parser
+
+Creating working copy of package ‘SwiftTerm’
+
+Checking out 8840e3596739adfe9599c0e7fff89f4fa88bedcf of package ‘SwiftTerm’
+
+Creating working copy of package ‘swift-subprocess’
+
+Checking out 426790f3f24afa60b418450da0afaa20a8b3bdd4 of package ‘swift-subprocess’
+
+Creating working copy of package ‘swift-argument-parser’
+
+Checking out 1.8.2 of package ‘swift-argument-parser’
+
+Creating working copy of package ‘swift-system’
+
+Checking out 1.8.1 of package ‘swift-system’
+
+
+Resolved source packages:
+  swift-argument-parser: https://github.com/apple/swift-argument-parser @ 1.8.2
+  SwiftTerm: https://github.com/migueldeicaza/SwiftTerm @ 8840e35
+  swift-system: https://github.com/apple/swift-system @ 1.8.1
+  Subprocess: https://github.com/swiftlang/swift-subprocess @ 426790f
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (4 targets)
+    Target 'UITests' in project 'LinTerm'
+        ➜ Explicit dependency on target 'LinTerm' in project 'LinTerm'
+    Target 'LinTerm' in project 'LinTerm'
+        ➜ Explicit dependency on target 'SwiftTerm' in project 'SwiftTerm'
+    Target 'SwiftTerm' in project 'SwiftTerm'
+        ➜ Explicit dependency on target 'SwiftTerm' in project 'SwiftTerm'
+    Target 'SwiftTerm' in project 'SwiftTerm' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: 5b726ebed04c617c800db0401d1ed11e
+Build description path: /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/XCBuildData/5b726ebed04c617c800db0401d1ed11e.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/work/lin-term-ios/lin-term-ios/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/work/lin-term-ios/lin-term-ios/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    builtin-create-build-directory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products
+
+CreateBuildDirectory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    builtin-create-build-directory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm-6e088e47e072882bc90f90485eca7219-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm-6e088e47e072882bc90f90485eca7219-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    builtin-create-build-directory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    builtin-create-build-directory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    builtin-create-build-directory /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/empty-UITests.plist (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/empty-UITests.plist
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests.hmap (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests.DependencyStaticMetadataFileList (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests.DependencyMetadataFileList (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-project-headers.hmap (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-own-target-headers.hmap (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-generated-files.hmap (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-all-target-headers.hmap (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-all-non-framework-target-headers.hmap (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/UITests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/ProductTypeInfoPlistAdditions.plist (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_const_extract_protocols.json (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftFileList (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftConstValuesFileList (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.LinkFileList (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-OutputFileMap.json (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/DerivedSources/Entitlements-Simulated.plist (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/UITests.build/DerivedSources/Entitlements-Simulated.plist
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/SwiftTerm.modulemap (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/SwiftTerm.modulemap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/SwiftTerm.DependencyStaticMetadataFileList (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/SwiftTerm.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/SwiftTerm.DependencyMetadataFileList (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/SwiftTerm.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm_const_extract_protocols.json (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm.SwiftFileList (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm.SwiftConstValuesFileList (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm.LinkFileList (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm-OutputFileMap.json (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm-OutputFileMap.json
+
+Copy /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/SwiftTerm.modulemap /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/SwiftTerm.modulemap (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/SwiftTerm.modulemap /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm_const_extract_protocols.json (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm.SwiftFileList (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm.SwiftConstValuesFileList (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm.LinkFileList (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm-OutputFileMap.json (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/Objects-normal/x86_64/LinTerm-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm.hmap (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm.DependencyStaticMetadataFileList (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm.DependencyMetadataFileList (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-project-headers.hmap (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-own-target-headers.hmap (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-generated-files.hmap (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-all-target-headers.hmap (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-all-non-framework-target-headers.hmap (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-DebugDylibPath-normal-x86_64.txt (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-DebugDylibPath-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-DebugDylibInstallName-normal-x86_64.txt (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/LinTerm-DebugDylibInstallName-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/DerivedSources/Entitlements-Simulated.plist (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    write-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/LinTerm.build/Debug-iphonesimulator/LinTerm.build/DerivedSources/Entitlements-Simulated.plist
+
+MkDir /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    /bin/mkdir -p /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest
+
+MkDir /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator/LinTerm.app (in target 'LinTerm' from project 'LinTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios
+    /bin/mkdir -p /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator/LinTerm.app
+
+SwiftDriver SwiftTerm normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SwiftTerm -Onone -enforce-exclusivity\=checked @/Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios13.0-simulator -g -module-cache-path /Users/runner/work/lin-term-ios/lin-term-ios/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -suppress-warnings -index-store-path /Users/runner/work/lin-term-ios/lin-term-ios/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/lin-term-ios/lin-term-ios/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/lin-term-ios/lin-term-ios/dd/ModuleCache.noindex/Session.modulevalidation -package-name swiftterm -Xcc -I/Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm_const_extract_protocols.json -Xcc -I/Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/lin-term-ios/lin-term-ios/dd/Build/Intermediates.noindex/SwiftTerm.build/Debug-iphonesimulator/SwiftTerm.build/Objects-normal/x86_64/SwiftTerm-Swift.h -working-directory /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal x86_64 Compiling\ AppleTerminalView.swift,\ CaretView.swift,\ Extensions.swift,\ TerminalViewDelegate.swift,\ Buffer.swift,\ BufferLine.swift,\ BufferSet.swift,\ CharData.swift,\ CharSets.swift,\ CircularList.swift,\ Colors.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/Apple/AppleTerminalView.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/Apple/CaretView.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/Apple/Extensions.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/Apple/TerminalViewDelegate.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/Buffer.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/BufferLine.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/BufferSet.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/CharData.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/CharSets.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/CircularList.swift /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/Colors.swift (in target 'SwiftTerm' from project 'SwiftTerm')
+
+SwiftCompile normal x86_64 /Users/runner/work/lin-term-ios/lin-term-ios/dd/SourcePackages/checkouts/SwiftTerm/Sources/SwiftTerm/Apple/AppleTerminalView.swift (in target 'SwiftTerm' from project 'SwiftTerm')
+    cd /Users/runner/work/lin-term-ios/lin-term-ios/LinTerm.xcodeproj
+    
