@@ -1,0 +1,76 @@
+name: build-lin-term-ios
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: build-lin-term-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Restore app icon
+        run: |
+          ICON=LinTerm/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          if [ ! -f "$ICON" ]; then
+            python3 -c "import base64,pathlib,sys; p=pathlib.Path(sys.argv[1]); p.write_bytes(base64.b64decode(pathlib.Path(str(p)+'.b64').read_text()))" "$ICON"
+          fi
+          ls -lh "$ICON"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build unsigned LinTerm app
+        run: |
+          set +e
+          xcodebuild \
+            -project LinTerm.xcodeproj \
+            -scheme LinTerm \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build-term \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build > /tmp/xcodebuild-term.log 2>&1; rc=$?; grep -E "error:|BUILD" /tmp/xcodebuild-term.log | head -n 60; tail -n 30 /tmp/xcodebuild-term.log; exit $rc
+
+      - name: Package unsigned LinTerm IPA
+        run: |
+          APP=$(find build-term/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          echo "app: $APP"
+          test -n "$APP"
+          TERM_VERSION=$(awk '/MARKETING_VERSION/{gsub(/"/,"",$2); print $2; exit}' project.yml)
+          echo "term version: $TERM_VERSION"
+          echo "TERM_VERSION=$TERM_VERSION" >> "$GITHUB_ENV"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist"
+          rm -rf Payload "lin-term-$TERM_VERSION-unsigned.ipa"
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry "lin-term-$TERM_VERSION-unsigned.ipa" Payload
+          ls -lh "lin-term-$TERM_VERSION-unsigned.ipa"
+          unzip -l "lin-term-$TERM_VERSION-unsigned.ipa" | head -n 40
+
+      - name: Upload LinTerm IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lin-term-${{ env.TERM_VERSION }}-unsigned
+          path: lin-term-${{ env.TERM_VERSION }}-unsigned.ipa
+          if-no-files-found: error
