@@ -95,7 +95,7 @@ final class FlowTests: XCTestCase {
         shot("42-form"); app.buttons["保存"].tap(); sleep(1); app.swipeUp()
         button("运行 mine").tap(); wait(text("已跑完")); wait(text("a -- b $HOME")); wait(text("23")); shot("43-mine"); back()
         // 编辑、删除
-        app.buttons["编辑"].allElementsBoundByIndex.last?.tap(); wait(app.buttons["删除这个脚本"]); app.swipeUp()
+        app.buttons.matching(identifier: "编辑").allElementsBoundByIndex.last?.tap(); wait(app.buttons["删除这个脚本"]); app.swipeUp()
         app.buttons["删除这个脚本"].tap(); wait(app.alerts.buttons["删除"]); app.alerts.buttons["删除"].tap(); sleep(1)
         XCTAssertFalse(button("运行 mine").exists)
         // 舞台、清单里也能点
