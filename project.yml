@@ -7,18 +7,18 @@ packages:
   SwiftTerm:
     url: https://github.com/migueldeicaza/SwiftTerm
     revision: 8840e3596739adfe9599c0e7fff89f4fa88bedcf
-  Citadel:
-    url: https://github.com/orlandos-nl/Citadel
-    revision: ae8562f895de06ccb86fdb1cbb65fd99c8976e12
 targets:
   LinTerm:
     type: application
     platform: iOS
     sources:
       - LinTerm
+      # core/build-ios.sh 生成的 Swift 接口
+      - path: core/generated
+        includes:
+          - "*.swift"
     dependencies:
       - package: SwiftTerm
-      - package: Citadel
     info:
       path: LinTerm/Info.plist
       properties:
@@ -52,6 +52,10 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/core/generated
+        LIBRARY_SEARCH_PATHS[sdk=iphoneos*]: $(SRCROOT)/core/target/aarch64-apple-ios/release
+        LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]: $(SRCROOT)/core/target/aarch64-apple-ios-sim/release
+        OTHER_LDFLAGS: -llinterm_core
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
 schemes:

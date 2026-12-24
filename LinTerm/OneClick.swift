@@ -1,14 +1,11 @@
 import Foundation
 import SwiftUI
 import UIKit
-import Citadel
-import NIOCore
-import NIOSSH
 
 // MARK: - 一键测试/管理（移植梦盒 sshtty v22 SshTermPackEntry 的 exec 通道）
 // 远端命令与解析逻辑照源码原文：脱离会话 nohup 跑、pidfile 判存活、
 // 状态轮询读日志尾、报告链接机器原文提取、日志洗 ANSI 颜色码。
-// 指纹 TOFU 与终端同一套：validateHostKey 在认证前，变化拒绝（可确认信任新指纹）。
+// 指纹 TOFU 与终端同一套：指纹确认在认证前，变化拒绝（可确认信任新指纹）。
 
 enum OneClickTool: String, Identifiable, CaseIterable {
     case tq, ecs, ipq, nq, cf, tune
@@ -284,96 +281,30 @@ enum SshExec {
     /// confirm(fp, isMismatch) 在主线程弹确认；返回是否信任。
     static func run(host: SshHost, command: String, timeoutSec: Int,
                     confirm: @escaping @MainActor (String, Bool) async -> Bool) async throws -> String {
-        guard let address = Keychain.get(host.addrKey), !address.isEmpty else {
-            throw NSError(domain: "ssh", code: 20, userInfo: [
-                NSLocalizedDescriptionKey: "缺少服务器地址，请编辑服务器补全"])
-        }
-        let attempts = try SshAuth.attempts(host: host)
-        var failures: [String] = []
-        for attempt in attempts {
+        let login = try await SshAuth.login(host: host)
+        let verifier = SshHostKeyVerifier(host: host, confirm: confirm)
+        let cancelToken = CancelToken()
+        return try await withTaskCancellationHandler {
             do {
-                return try await runOnce(host: host, address: address, auth: attempt.method,
-                                         command: command, timeoutSec: timeoutSec,
-                                         confirm: confirm)
-            } catch let failure as LoginFailure {
-                // 只有登录没成功才换认证方式。登录后命令失败不能重试，否则会把命令再跑一遍。
-                let reason = SshErrorText.describe(failure.underlying, address: address)
-                failures.append("\(attempt.label)：\(reason)")
-                if SshErrorText.isFatal(failure.underlying) { break }
-            } catch is CancellationError {
+                let connection = try await sshConnect(
+                    request: login, verifier: verifier, cancel: cancelToken)
+                do {
+                    let output = try await connection.exec(
+                        command: command, timeoutSecs: UInt32(clamping: timeoutSec),
+                        cancel: cancelToken)
+                    await connection.close()
+                    return output
+                } catch {
+                    await connection.close()
+                    throw error
+                }
+            } catch CoreError.Cancelled {
                 throw CancellationError()
             } catch {
-                throw NSError(domain: "ssh", code: (error as NSError).code, userInfo: [
-                    NSLocalizedDescriptionKey: SshErrorText.describe(error, address: address)])
+                throw SshCoreText.displayable(error)
             }
-        }
-        throw NSError(domain: "ssh", code: 22, userInfo: [
-            NSLocalizedDescriptionKey: "连接失败：" + failures.joined(separator: "；")])
-    }
-
-    private struct LoginFailure: Error {
-        let underlying: Error
-    }
-
-    private static func runOnce(host: SshHost, address: String,
-                                auth: SSHAuthenticationMethod, command: String,
-                                timeoutSec: Int,
-                                confirm: @escaping @MainActor (String, Bool) async -> Bool) async throws -> String {
-        let validator = FingerprintValidator()
-        validator.onFingerprint = { fp, blob in
-            await SshAuth.tofu(host: host, fp: fp, blob: blob, confirm: confirm)
-        }
-        let settings = SSHClientSettings(
-            host: address, port: host.port,
-            authenticationMethod: { auth },
-            hostKeyValidator: .custom(validator))
-        let client: SSHClient
-        do {
-            client = try await SSHClient.connect(to: settings)
-        } catch {
-            if validator.rejected {
-                throw NSError(domain: "ssh", code: 21, userInfo: [
-                    NSLocalizedDescriptionKey: "主机指纹校验未通过，已在认证前断开"])
-            }
-            throw LoginFailure(underlying: error)
-        }
-        do {
-            let out = try await withThrowingTaskGroup(of: String.self) { group in
-                group.addTask {
-                    var stdout = Data()
-                    var stderr = Data()
-                    let stream = try await client.executeCommandStream(command, inShell: true)
-                    for try await chunk in stream {
-                        switch chunk {
-                        case .stdout(let b):
-                            if stdout.count < 1_048_576 {
-                                stdout.append(Data(b.readableBytesView.prefix(1_048_576 - stdout.count)))
-                            }
-                        case .stderr(let b):
-                            if stderr.count < 262_144 {
-                                stderr.append(Data(b.readableBytesView.prefix(262_144 - stderr.count)))
-                            }
-                        }
-                    }
-                    let s = String(decoding: stdout, as: UTF8.self)
-                    let e = String(decoding: stderr, as: UTF8.self)
-                        .trimmingCharacters(in: .whitespacesAndNewlines)
-                    return s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !e.isEmpty ? e : s
-                }
-                group.addTask {
-                    try await Task.sleep(nanoseconds: UInt64(timeoutSec) * 1_000_000_000)
-                    throw NSError(domain: "ssh", code: 23, userInfo: [
-                        NSLocalizedDescriptionKey: "远端命令超时"])
-                }
-                let result = try await group.next()!
-                group.cancelAll()
-                return result
-            }
-            try? await client.close()
-            return out
-        } catch {
-            try? await client.close()
-            throw error
+        } onCancel: {
+            cancelToken.cancel()
         }
     }
 }
