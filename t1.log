@@ -1,0 +1,8 @@
+error: 60-default status=play covered=false panel=false catalog=864/1044 cards=4
+error: 61-panel-fire status=play covered=false panel=true catalog=864/1044 cards=4
+error: 62-panel-rain status=play covered=false panel=true catalog=864/1044 cards=4
+error: 63-rain-cream status=play covered=false panel=false catalog=864/1044 cards=4
+error: 64-rain-black status=play covered=false panel=false catalog=864/1044 cards=4
+error: 65-ham-black status=play covered=false panel=false catalog=864/1044 cards=4
+error: 66-terminal status= covered=true panel=false catalog=0/0 cards=0
+error: resume status=play covered=true panel=false catalog=864/1044 cards=0
