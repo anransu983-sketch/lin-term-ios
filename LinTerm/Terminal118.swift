@@ -23,6 +23,7 @@ struct SshHost: Codable, Identifiable, Hashable {
     var bw: Int = 1000             // 套餐带宽 Mbps（一键调优按它算缓冲）
     var commands: [SshQuickCommand] = SshQuickCommand.defaults
     var masked: String { "\(user)@***" }
+    var displayName: String { name.isEmpty ? masked : name }
     var addrKey: String { "ssh.addr.\(id)" }
     var secretKey: String { "ssh.secret.\(id)" }       // 私钥（key 模式）或密码（旧存档）
     var passwordKey: String { "ssh.password.\(id)" }   // 密码（与私钥分开存，梦盒同款双存）
@@ -171,6 +172,7 @@ final class SshHostStore: ObservableObject {
         Keychain.delete(host.passwordKey)
         Keychain.delete(host.keyPassKey)
         hosts.removeAll { $0.id == host.id }
+        ScriptStore.shared.forget(host)
     }
 }
 
@@ -192,6 +194,7 @@ final class SshSession: ObservableObject {
     var cols = 80
     var rows = 24
     @Published var ctrlArmed = false
+    @Published private(set) var connecting = false
 
     func connect(host: SshHost) {
         disconnect()
@@ -206,6 +209,7 @@ final class SshSession: ObservableObject {
             return
         }
         status = "连接中…（先校验指纹，再认证）"
+        connecting = true
         let cancelToken = CancelToken()
         self.cancelToken = cancelToken
         let verifier = SshHostKeyVerifier(host: host) { [weak self] fp, mismatch in
@@ -222,6 +226,7 @@ final class SshSession: ObservableObject {
                 self.connection = connection
                 self.status = "已连接 \(host.masked)"
                 self.connected = true
+                self.connecting = false
                 LinLog.shared.add("SSH", "已连接 \(host.name) \(host.masked)")
                 let shell = try await connection.openShell(
                     cols: UInt32(clamping: self.cols), rows: UInt32(clamping: self.rows))
@@ -236,6 +241,7 @@ final class SshSession: ObservableObject {
                 self.sessionEnded(generation: gen)
             } catch {
                 guard let self, self.generation == gen else { return }
+                self.connecting = false
                 let reasons = SshCoreText.lines(error)
                 let summary = reasons.joined(separator: "；")
                 if self.connected {
@@ -358,6 +364,7 @@ final class SshSession: ObservableObject {
         task = nil
         shell = nil
         connected = false
+        connecting = false
         if let connection {
             Task { await connection.close() }
             self.connection = nil
@@ -372,8 +379,8 @@ struct TerminalBridge: UIViewRepresentable {
     func makeUIView(context: Context) -> TerminalView {
         let view = TerminalView(frame: .zero)
         view.terminalDelegate = context.coordinator
-        view.nativeBackgroundColor = UIColor(red: 0.027, green: 0.051, blue: 0.122, alpha: 1)
-        view.nativeForegroundColor = UIColor(red: 0.92, green: 0.90, blue: 1.0, alpha: 1)
+        view.nativeBackgroundColor = UIColor(TermDark.bg)
+        view.nativeForegroundColor = UIColor(TermDark.text)
         view.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .regular)
         session.terminalView = view
         DispatchQueue.main.async { _ = view.becomeFirstResponder() }
@@ -406,134 +413,6 @@ struct TerminalBridge: UIViewRepresentable {
     }
 }
 
-// MARK: - 梦盒风主题（配色/布局照 sshtty v22 web/index.html 原文）
-enum TermTheme {
-    static let bgTop = Color(red: 0.09, green: 0.23, blue: 0.37)      // #173a5e
-    static let bgMid = Color(red: 0.04, green: 0.08, blue: 0.19)      // #0a1430
-    static let bgBottom = Color(red: 0.03, green: 0.05, blue: 0.14)   // #070d24
-    static let cardTop = Color(red: 0.08, green: 0.16, blue: 0.31)    // rgba(21,42,80)
-    static let cardBottom = Color(red: 0.04, green: 0.09, blue: 0.19) // rgba(10,22,48)
-    static let field = Color(red: 0.05, green: 0.09, blue: 0.20)      // #0d1834
-    static let neon = Color(red: 0.40, green: 0.91, blue: 0.98)       // #67e8f9
-    static let cyan = Color(red: 0.13, green: 0.83, blue: 0.93)       // #22d3ee
-    static let pink = Color(red: 0.98, green: 0.66, blue: 0.83)       // #f9a8d4
-    static let sub = Color(red: 0.56, green: 0.71, blue: 0.85)        // #8fb4d8
-    static let text = Color(red: 0.92, green: 0.96, blue: 1.0)        // #eaf6ff
-    static let green = Color(red: 0.20, green: 0.83, blue: 0.60)      // #34d399
-    static let danger = Color(red: 0.99, green: 0.64, blue: 0.71)     // #fda4af
-    static var gradient: LinearGradient {
-        LinearGradient(colors: [pink, cyan], startPoint: .leading, endPoint: .trailing)
-    }
-    static var background: RadialGradient {
-        RadialGradient(colors: [bgTop, bgMid, bgBottom],
-                       center: UnitPoint(x: 0.5, y: -0.1),
-                       startRadius: 0, endRadius: 700)
-    }
-}
-
-struct TermBackground: View {
-    var body: some View {
-        ZStack {
-            TermTheme.bgBottom
-            TermTheme.background
-        }
-        .ignoresSafeArea()
-    }
-}
-
-/// 仓鼠/图标原图（sshtty web/*.png 打进包内，松散资源文件）
-struct HamImage: View {
-    let name: String
-    var width: CGFloat
-    var body: some View {
-        if let url = Bundle.main.url(forResource: name, withExtension: "png"),
-           let img = UIImage(contentsOfFile: url.path) {
-            Image(uiImage: img)
-                .resizable().scaledToFit()
-                .frame(width: width)
-        } else {
-            Image(systemName: "terminal.fill")
-                .foregroundStyle(TermTheme.neon)
-                .frame(width: width, height: width)
-        }
-    }
-}
-
-extension View {
-    func termCard() -> some View {
-        self.background(
-            LinearGradient(colors: [TermTheme.cardTop.opacity(0.88),
-                                    TermTheme.cardBottom.opacity(0.94)],
-                           startPoint: .top, endPoint: .bottom),
-            in: RoundedRectangle(cornerRadius: 22))
-            .overlay(RoundedRectangle(cornerRadius: 22)
-                .stroke(TermTheme.neon.opacity(0.28), lineWidth: 1))
-            .shadow(color: Color(red: 0.22, green: 0.47, blue: 0.86).opacity(0.16),
-                    radius: 11)
-    }
-    func termField() -> some View {
-        self.foregroundStyle(.white)
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(TermTheme.field, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10)
-                .stroke(Color(red: 0.49, green: 0.83, blue: 0.99).opacity(0.25),
-                        lineWidth: 1))
-    }
-    /// 导航栏与页面同底色且不透明，滚动内容不透到栏下叠字（修重影）。
-    func termNavBar() -> some View {
-        self.toolbarBackground(TermTheme.bgMid, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-    }
-}
-
-/// 椭圆 tab（仿梦盒 .tab：选中霓虹描边发光，未选中暗描边）
-struct OvalTab: View {
-    let title: String
-    var image: String? = nil
-    var imageHeight: CGFloat = 31
-    let selected: Bool
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 7) {
-                if let image { HamImage(name: image, width: imageHeight * 0.85) }
-                Text(title).font(.subheadline)
-                    .fontWeight(selected ? .semibold : .regular)
-            }
-            .foregroundStyle(selected ? .white : TermTheme.sub)
-            .padding(.horizontal, 20).padding(.vertical, 8)
-            .background(selected ? TermTheme.cardTop : TermTheme.bgMid.opacity(0.8),
-                        in: Ellipse())
-            .overlay(Ellipse().stroke(
-                selected ? TermTheme.neon.opacity(0.8) : TermTheme.cyan.opacity(0.3),
-                lineWidth: 1.5))
-            .shadow(color: selected ? TermTheme.cyan.opacity(0.35) : .clear,
-                    radius: selected ? 9 : 0)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// 粉→青渐变椭圆主按钮（梦盒 .conn-pill / button.main）
-struct GradientOvalButton: View {
-    let title: String
-    var disabled = false
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Text(title).font(.subheadline.bold())
-                .foregroundStyle(Color(red: 0.04, green: 0.07, blue: 0.15))
-                .padding(.horizontal, 26).padding(.vertical, 10)
-                .background(TermTheme.gradient, in: Ellipse())
-                .shadow(color: TermTheme.cyan.opacity(0.45), radius: 8)
-                .opacity(disabled ? 0.45 : 1)
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-    }
-}
-
 func termCommandIcon(_ title: String) -> (String, SwiftUI.Color) {
     if title.contains("体检") { return ("stethoscope", .green) }
     if title.contains("日志") { return ("doc.text.fill", .orange) }
@@ -541,26 +420,55 @@ func termCommandIcon(_ title: String) -> (String, SwiftUI.Color) {
     if title.contains("换") { return ("arrow.triangle.2.circlepath", .pink) }
     if title.contains("测速") { return ("gauge.with.dots.needle.67percent", .yellow) }
     if title.contains("网关") { return ("network", .mint) }
-    return ("terminal.fill", TermTheme.neon)
+    return ("terminal.fill", .teal)
 }
 
-/// 服务器卡片大仓鼠：帧动画轮播（梦盒 pet 随机过日子的简化版）
-struct PetView: View {
-    @State private var frame = 0
-    private let frames = ["ham-f0", "ham-f1", "ham-f2", "ham-f3", "ham-f4",
-                          "ham-f5", "ham-f6", "ham-f7", "ham-e0", "ham-e1",
-                          "ham-e2", "ham-g0", "ham-g1", "ham-g2", "ham-p0",
-                          "ham-r0", "ham-r1"]
+private enum TermPage: String, CaseIterable, Identifiable {
+    case servers, scripts, migration
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .servers: return "服务器"
+        case .scripts: return "脚本"
+        case .migration: return "迁移备份"
+        }
+    }
+    var tab: String { self == .migration ? "迁移" : title }
+    var hint: String { self == .scripts ? "点仓鼠就开跑" : "换机或重装时用" }
+    var icon: String {
+        switch self {
+        case .servers: return "ico-tab-srv"
+        case .scripts: return "ico-tq"
+        case .migration: return "ico-tab-mig"
+        }
+    }
+}
+
+/// 展开的卡片外圈有一道光绕着走。
+private struct GlowBorder: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var turning = false
     var body: some View {
-        HamImage(name: frames[frame % frames.count], width: 124)
-            .shadow(color: Color(red: 0.98, green: 0.80, blue: 0.51).opacity(0.35),
-                    radius: 5)
-            .task {
-                while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 900_000_000)
-                    frame = Int.random(in: 0..<frames.count)
-                }
-            }
+        let accent = TermTheme.accent
+        GeometryReader { proxy in
+            let side = proxy.size.width * 1.5
+            AngularGradient(
+                stops: [.init(color: accent.opacity(0), location: 0.5),
+                        .init(color: accent, location: 0.75),
+                        .init(color: SwiftUI.Color(hex: 0xF9A8D4), location: 0.9),
+                        .init(color: accent.opacity(0), location: 1)],
+                center: .center)
+                .frame(width: side, height: side)
+                .rotationEffect(.degrees(turning ? 360 : 0))
+                .animation(reduceMotion ? nil
+                           : .linear(duration: 3.6).repeatForever(autoreverses: false),
+                           value: turning)
+                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+        }
+        .mask(RoundedRectangle(cornerRadius: 20).strokeBorder(lineWidth: 2))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear { turning = true }
     }
 }
 
@@ -571,7 +479,13 @@ struct SshTerminalListView: View {
     @State private var showAdd = false
     @State private var passphrase = ""
     @State private var passphrase2 = ""
-    @State private var pageTab = 0
+    @State private var page = TermPage.servers
+    @State private var showLook = false
+    @State private var expanded: String?
+    @State private var line = TermLine(command: "", output: "")
+    @State private var hops = 0
+    @State private var route: ScriptRoute?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var migTab = 0
     @State private var showIP = UserDefaults.standard.bool(forKey: "sshtty_show_ip")
     @State private var pasteText = ""
@@ -592,36 +506,48 @@ struct SshTerminalListView: View {
             TermBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    header
-                    HStack {
-                        Spacer()
-                        HStack(spacing: 14) {
-                            OvalTab(title: "服务器 \(store.hosts.count) 台",
-                                    image: "ico-tab-srv", imageHeight: 31,
-                                    selected: pageTab == 0) { pageTab = 0 }
-                            OvalTab(title: "迁移备份",
-                                    image: "ico-tab-mig", imageHeight: 35,
-                                    selected: pageTab == 1) { pageTab = 1 }
-                        }
-                        Spacer()
+                    VStack(spacing: 0) {
+                        header
+                        TypingWindow(line: line)
                     }
-                    if pageTab == 1 {
-                        migrationPage
-                    } else {
+                    switch page {
+                    case .servers:
                         serverList
+                    case .scripts:
+                        ScriptsPage(open: { route = $0 }, addHost: { showAdd = true }, say: say)
+                    case .migration:
+                        migrationPage
                     }
                     if let notice = store.storeNotice {
-                        Text(notice).font(.caption)
-                            .foregroundStyle(Color(red: 0.99, green: 0.83, blue: 0.30))
+                        Text(notice).font(.footnote).foregroundStyle(TermTheme.warn)
                     }
                 }
-                .padding(14)
-                .padding(.bottom, 28)
+                .padding(.horizontal, 14).padding(.top, 8)
+                .padding(.bottom, 100)
             }
+            .id(page)
+            .scrollDismissesKeyboard(.interactively)
+            VStack {
+                Spacer()
+                tabBar
+            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
-        .navigationTitle("终端")
-        .navigationBarTitleDisplayMode(.inline)
-        .termNavBar()
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(item: $route) {
+            OneClickView(host: $0.host, script: $0.script, autostart: $0.autostart)
+        }
+        .onAppear {
+            if line.command.isEmpty {
+                expanded = store.hosts.first?.id
+                greet()
+            }
+            ScriptRunner.shared.resume()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { ScriptRunner.shared.resume() }
+        }
+        .sheet(isPresented: $showLook) { LookSheet() }
         .sheet(isPresented: $showAdd) { SshHostEditView(host: nil) }
         .sheet(item: $editing) { SshHostEditView(host: $0) }
         .sheet(isPresented: $showExport) {
@@ -656,43 +582,92 @@ struct SshTerminalListView: View {
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 10) {
-                Image(systemName: "terminal")
-                    .font(.body.bold()).foregroundStyle(TermTheme.neon)
-                    .frame(width: 38, height: 38)
-                    .background(TermTheme.cardTop, in: Ellipse())
-                    .overlay(Ellipse().stroke(TermTheme.neon.opacity(0.45),
-                                              lineWidth: 1.5))
-                    .shadow(color: TermTheme.cyan.opacity(0.30), radius: 7)
-                Text("SSH 终端").font(.title3.bold()).foregroundStyle(TermTheme.text)
-                Spacer()
+    private func say(_ command: String, _ output: String) {
+        line = TermLine(command: command, output: output, stamp: line.stamp + 1)
+        hops += 1
+    }
+    private func greet() {
+        switch page {
+        case .servers:
+            if let host = store.hosts.first(where: { $0.id == expanded }) {
+                say("ssh \(host.displayName)", "点“连接”进入终端")
+            } else {
+                say("服务器", store.hosts.isEmpty ? "先添加一台" : "点一台展开管理按钮")
             }
-            Text("已保存 \(store.hosts.count) 台 · 显示 IP \(showIP ? "开" : "关")")
-                .font(.caption).foregroundStyle(TermTheme.sub)
-            HStack {
-                Spacer()
-                Button {
-                    showIP.toggle()
-                    UserDefaults.standard.set(showIP, forKey: "sshtty_show_ip")
-                } label: {
-                    Text(showIP ? "👁 IP 显示中" : "🙈 IP 已隐藏")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(red: 0.86, green: 0.92, blue: 1.0))
-                        .padding(.horizontal, 18).padding(.vertical, 10)
-                        .background(TermTheme.cardTop, in: Ellipse())
-                        .overlay(Ellipse().stroke(
-                            Color(red: 0.49, green: 0.83, blue: 0.99).opacity(0.35),
-                            lineWidth: 1.5))
-                }
-                .buttonStyle(.plain)
-            }
+        case .scripts: say("脚本", "点服务器名可以换一台")
+        case .migration: say("迁移备份", "导出或导入备份包")
         }
     }
 
+    private var header: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(page.title).font(.title.bold()).foregroundStyle(TermTheme.text)
+                    .accessibilityAddTraits(.isHeader)
+                Text(page == .servers ? "\(store.hosts.count) 台已保存" : page.hint)
+                    .font(.footnote).foregroundStyle(TermTheme.sub)
+            }
+            Spacer()
+            PetView(width: 46)
+                .hop(hops)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            roundButton(showIP ? "eye" : "eye.slash", showIP ? "隐藏 IP" : "显示 IP") {
+                showIP.toggle()
+                UserDefaults.standard.set(showIP, forKey: "sshtty_show_ip")
+            }
+            roundButton("paintpalette", "外观：换排版和背景") { showLook = true }
+        }
+        .frame(height: 58)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+    private func roundButton(_ symbol: String, _ label: String,
+                             action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.body)
+                .foregroundStyle(TermTheme.accent)
+                .frame(width: 44, height: 44)
+                .background(TermTheme.control, in: Circle())
+                .overlay(Circle().strokeBorder(TermTheme.line, lineWidth: 1))
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(label)
+    }
+
+    private var tabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(TermPage.allCases) { item in
+                let selected = item == page
+                Button {
+                    guard page != item else { return }
+                    page = item
+                    greet()
+                    if item == .scripts { ScriptRunner.shared.resume() }
+                } label: {
+                    VStack(spacing: 1) {
+                        HamImage(name: item.icon, width: 44, height: 30)
+                            .hop(selected)
+                        Text(item.tab).font(.footnote.weight(selected ? .bold : .regular))
+                            .foregroundStyle(selected ? TermTheme.text : TermTheme.sub)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .background(selected ? TermTheme.selected : .clear, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(5)
+        .background(TermTheme.sheet.opacity(0.94), in: Capsule())
+        .overlay(Capsule().strokeBorder(TermTheme.line, lineWidth: 1))
+        .shadow(color: .black.opacity(0.14), radius: 11, y: 5)
+        .frame(maxWidth: 412)
+        .padding(.horizontal, 14).padding(.bottom, 6)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+
     private var serverList: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             if store.hosts.isEmpty {
                 Text("还没有保存的服务器\n点右下角的小仓鼠加第一台")
                     .font(.subheadline).foregroundStyle(TermTheme.sub)
@@ -703,28 +678,18 @@ struct SshTerminalListView: View {
             ForEach(store.hosts) { host in
                 serverCard(host)
             }
-            HStack(spacing: 11) {
-                Spacer()
-                Text("添加服务器").font(.caption)
-                    .foregroundStyle(Color(red: 0.49, green: 0.83, blue: 0.99))
-                Button { showAdd = true } label: {
-                    ZStack {
-                        Circle()
-                            .fill(TermTheme.cardTop)
-                            .overlay(Circle().stroke(
-                                TermTheme.neon.opacity(0.6),
-                                style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
-                            .frame(width: 54, height: 52)
-                            .shadow(color: TermTheme.cyan.opacity(0.35), radius: 8)
-                        HamImage(name: "ico-add", width: 58)
-                            .offset(y: -8)
-                    }
+            Button { showAdd = true } label: {
+                HStack(spacing: 10) {
+                    Spacer()
+                    Text("添加服务器").font(.subheadline)
+                        .foregroundStyle(TermTheme.accent)
+                    HamImage(name: "ico-add", width: 58)
                 }
-                .buttonStyle(.plain)
+                .contentShape(Rectangle())
             }
-            .padding(.top, 4)
+            .buttonStyle(PressStyle(scale: 0.97))
             if !errorMessage.isEmpty {
-                Text(errorMessage).font(.caption).foregroundStyle(TermTheme.danger)
+                Text(errorMessage).font(.footnote).foregroundStyle(TermTheme.danger)
             }
         }
     }
@@ -740,157 +705,69 @@ struct SshTerminalListView: View {
         let hasKey = !(Keychain.get(host.secretKey) ?? "").isEmpty && host.useKey
         let hasPassword = !(Keychain.get(host.passwordKey) ?? "").isEmpty
             || (!host.useKey && !(Keychain.get(host.secretKey) ?? "").isEmpty)
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 7) {
-                        Circle().fill(TermTheme.green).frame(width: 9, height: 9)
-                            .shadow(color: TermTheme.green, radius: 4)
-                        Text(host.name.isEmpty ? host.masked : host.name)
-                            .font(.headline).foregroundStyle(TermTheme.text)
+        let open = expanded == host.id
+        return VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Button {
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                        expanded = open ? nil : host.id
                     }
-                    Text("\(addrText(host))\(hasKey ? " · 🔑 私钥登录" : (hasPassword ? " · 密码已保存" : " · 无密码"))")
-                        .font(.caption).foregroundStyle(TermTheme.sub)
-                }
-                .padding(.top, 4)
-                Spacer()
-                VStack(spacing: 3) {
-                    PetView()
-                    NavigationLink { SshTerminalView(host: host) } label: {
-                        Text("连接").font(.subheadline.bold())
-                            .foregroundStyle(Color(red: 0.04, green: 0.07, blue: 0.15))
-                            .padding(.horizontal, 30).padding(.vertical, 9)
-                            .background(TermTheme.gradient, in: Capsule())
-                            .shadow(color: TermTheme.cyan.opacity(0.45), radius: 8)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .frame(width: 124)
-            }
-            sectionLabel("一键测试")
-            HStack(alignment: .top, spacing: 6) {
-                unit(host, tool: .tq, image: "ico-tq", width: 78,
-                     color: TermTheme.pink, lab: "TcpQuality", sub: "回程路由")
-                unit(host, tool: .ecs, image: "ico-fuse", width: 61,
-                     color: Color(red: 0.42, green: 0.94, blue: 0.72),
-                     lab: "融合怪", sub: "综合体检")
-                unit(host, tool: .ipq, image: "ico-ip", width: 55,
-                     color: Color(red: 0.49, green: 0.83, blue: 0.99),
-                     lab: "IP 体检", sub: "质量评分")
-                unit(host, tool: .nq, image: "ico-nq", width: 80,
-                     color: Color(red: 0.99, green: 0.90, blue: 0.54),
-                     lab: "一键 NQ", sub: "硬件质量")
-                unit(host, tool: .cf, image: "ico-cf", width: 58,
-                     color: Color(red: 0.58, green: 0.77, blue: 0.99),
-                     lab: "一键 CF", sub: "自动出节点")
-            }
-            sectionLabel("管理")
-            HStack(alignment: .top, spacing: 18) {
-                NavigationLink {
-                    OneClickView(host: host, tool: .tune, autostart: false)
+                    greet()
                 } label: {
-                    orb(image: "ico-tune", width: 45, lab: "调优",
-                        color: Color(red: 0.77, green: 0.71, blue: 0.99))
+                    HStack(spacing: 11) {
+                        PetView(width: 48)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(host.displayName)
+                                .font(.headline).foregroundStyle(TermTheme.text)
+                                .lineLimit(1)
+                            Text("\(addrText(host)) · \(hasKey ? "私钥登录" : (hasPassword ? "密码已保存" : "无密码"))")
+                                .font(.footnote).foregroundStyle(TermTheme.sub)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                Button { editing = host } label: {
-                    orb(image: "ico-edit", width: 51, lab: "编辑",
-                        color: Color(red: 0.77, green: 0.71, blue: 0.99))
-                }
-                .buttonStyle(.plain)
-                Button { deleteTarget = host } label: {
-                    orb(image: "ico-del", width: 59, lab: "删除",
-                        color: Color(red: 0.98, green: 0.44, blue: 0.52))
-                }
-                .buttonStyle(.plain)
-                Spacer()
+                .accessibilityHint(open ? "收起" : "展开调优、编辑、删除")
+                NavigationLink { SshTerminalView(host: host) } label: { GoLabel(title: "连接") }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel("连接 \(host.displayName)")
             }
-            .padding(.horizontal, 4)
+            if open {
+                HStack(spacing: 8) {
+                    NavigationLink {
+                        OneClickView(host: host, script: .tool(.tune))
+                    } label: { manageLabel("调优", image: "ico-tune") }
+                    Button { editing = host } label: { manageLabel("编辑", image: "ico-edit") }
+                    Button { deleteTarget = host } label: {
+                        manageLabel("删除", image: "ico-del", danger: true)
+                    }
+                }
+                .buttonStyle(PressStyle())
+                .padding(.top, 12)
+                .transition(.scale(scale: 0.85, anchor: .top).combined(with: .opacity))
+            }
         }
-        .padding(14)
+        .padding(.horizontal, 14).padding(.vertical, 11)
         .termCard()
+        .overlay { if open { GlowBorder() } }
     }
 
-    private func sectionLabel(_ text: String) -> some View {
-        HStack(spacing: 7) {
-            Circle().fill(TermTheme.cyan).frame(width: 8, height: 8)
-                .shadow(color: TermTheme.cyan, radius: 4)
-            Text(text).font(.caption)
-                .foregroundStyle(Color(red: 0.66, green: 0.80, blue: 0.93))
-                .kerning(1.5)
+    private func manageLabel(_ title: String, image: String, danger: Bool = false) -> some View {
+        HStack(spacing: 6) {
+            HamImage(name: image, width: 32, height: 26)
+            Text(title).font(.subheadline)
+                .foregroundStyle(danger ? TermTheme.danger : TermTheme.text)
         }
-        .padding(.top, 10).padding(.bottom, 6)
-    }
-
-    /// 一键测试单元：大 blob 点按启动（进页确认），右下小 bud 查看结果。
-    private func unit(_ host: SshHost, tool: OneClickTool, image: String,
-                      width: CGFloat, color: SwiftUI.Color, lab: String,
-                      sub: String) -> some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .bottomTrailing) {
-                NavigationLink {
-                    OneClickView(host: host, tool: tool, autostart: true)
-                } label: {
-                    ZStack {
-                        Ellipse()
-                            .fill(TermTheme.cardTop)
-                            .overlay(Ellipse().stroke(color.opacity(0.4),
-                                                      lineWidth: 1.5))
-                            .frame(width: 60, height: 58)
-                            .shadow(color: TermTheme.cyan.opacity(0.18), radius: 6)
-                        HamImage(name: image, width: width)
-                            .offset(y: 8)
-                    }
-                    .frame(width: 64, height: 66)
-                }
-                .buttonStyle(.plain)
-                NavigationLink {
-                    OneClickView(host: host, tool: tool, autostart: false)
-                } label: {
-                    HamImage(name: "ico-del", width: 29)
-                        .frame(width: 29, height: 29)
-                        .background(TermTheme.cardTop, in: Ellipse())
-                        .overlay(Ellipse().stroke(TermTheme.neon.opacity(0.55),
-                                                  lineWidth: 1.5))
-                        .clipShape(Ellipse())
-                }
-                .buttonStyle(.plain)
-                .offset(x: 4, y: 2)
-            }
-            Text(lab).font(.caption2)
-                .foregroundStyle(Color(red: 0.66, green: 0.80, blue: 0.93))
-                .padding(.top, 8)
-            Text(sub).font(.system(size: 10))
-                .foregroundStyle(Color(red: 0.39, green: 0.53, blue: 0.68))
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func orb(image: String, width: CGFloat, lab: String,
-                     color: SwiftUI.Color) -> some View {
-        VStack(spacing: 0) {
-            ZStack {
-                Ellipse()
-                    .fill(TermTheme.cardTop)
-                    .overlay(Ellipse().stroke(color.opacity(0.45), lineWidth: 1.5))
-                    .frame(width: 47, height: 45)
-                HamImage(name: image, width: width)
-                    .offset(y: 6)
-            }
-            .frame(width: 52, height: 52)
-            Text(lab).font(.caption2)
-                .foregroundStyle(Color(red: 0.66, green: 0.80, blue: 0.93))
-                .padding(.top, 6)
-        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(TermTheme.control, in: Capsule())
+        .overlay(Capsule().strokeBorder(
+            danger ? TermTheme.danger.opacity(0.4) : TermTheme.line, lineWidth: 1))
     }
 
     private var migrationPage: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 7) {
-                Circle().fill(TermTheme.green).frame(width: 9, height: 9)
-                    .shadow(color: TermTheme.green, radius: 4)
-                Text("迁移备份").font(.headline).foregroundStyle(TermTheme.text)
-            }
             Text("换机或卸载重装时用：迁移包由你的口令加密，导入后服务器和私钥一起恢复，服务器端不用改。口令忘了无法恢复。")
                 .font(.caption).foregroundStyle(TermTheme.sub)
             HStack(spacing: 14) {
@@ -914,7 +791,7 @@ struct SshTerminalListView: View {
                         .foregroundStyle(TermTheme.danger)
                 }
                 HStack(spacing: 10) {
-                    GradientOvalButton(
+                    GoButton(
                         title: "导出迁移包文件",
                         disabled: passphrase.count < 12 || passphrase != passphrase2
                             || store.hosts.isEmpty) { doExport() }
@@ -924,16 +801,15 @@ struct SshTerminalListView: View {
                     fieldLabel("迁移包文本（兜底，也可整段复制存到安全的地方）")
                     TextEditor(text: .constant(exportText))
                         .font(.caption2.monospaced())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(TermTheme.text)
                         .scrollContentBackground(.hidden)
                         .frame(height: 90)
                         .padding(8)
-                        .background(TermTheme.field,
+                        .background(TermTheme.control,
                                     in: RoundedRectangle(cornerRadius: 10))
                         .overlay(RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color(red: 0.49, green: 0.83, blue: 0.99)
-                                .opacity(0.25), lineWidth: 1))
-                    miniOval("复制迁移包") {
+                            .strokeBorder(TermTheme.line, lineWidth: 1))
+                    MiniButton(title: "复制迁移包") {
                         UIPasteboard.general.string = exportText
                         message = "已复制迁移包"
                     }
@@ -942,31 +818,30 @@ struct SshTerminalListView: View {
                 fieldLabel("粘贴迁移包")
                 TextEditor(text: $pasteText)
                     .font(.caption2.monospaced())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(TermTheme.text)
                     .scrollContentBackground(.hidden)
                     .frame(height: 100)
                     .padding(8)
-                    .background(TermTheme.field,
+                    .background(TermTheme.control,
                                 in: RoundedRectangle(cornerRadius: 10))
                     .overlay(RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color(red: 0.49, green: 0.83, blue: 0.99)
-                            .opacity(0.25), lineWidth: 1))
+                        .strokeBorder(TermTheme.line, lineWidth: 1))
                 fieldLabel("备份口令")
                 SecureField("", text: $passphrase,
                             prompt: Text("导出时设的口令").foregroundColor(TermTheme.sub))
                     .termField()
                 HStack(spacing: 10) {
-                    GradientOvalButton(
+                    GoButton(
                         title: "导入（与现有合并）",
                         disabled: passphrase.isEmpty
                             || pasteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                             || importing) { doPasteImport() }
-                    miniOval("选择文件导入") { showImport = true }
+                    MiniButton(title: "选择文件导入") { showImport = true }
                         .disabled(passphrase.isEmpty || importing)
                 }
                 .padding(.top, 10)
                 if importing {
-                    ProgressView(value: importProgress).tint(TermTheme.neon)
+                    ProgressView(value: importProgress).tint(TermTheme.accent)
                     HStack {
                         Text(importStatus).font(.caption2)
                             .foregroundStyle(TermTheme.sub)
@@ -978,7 +853,7 @@ struct SshTerminalListView: View {
             }
             if !message.isEmpty {
                 Text(message).font(.caption)
-                    .foregroundStyle(Color(red: 0.42, green: 0.94, blue: 0.72))
+                    .foregroundStyle(TermTheme.ok)
                     .textSelection(.enabled)
             }
             if !errorMessage.isEmpty {
@@ -993,17 +868,6 @@ struct SshTerminalListView: View {
     private func fieldLabel(_ text: String) -> some View {
         Text(text).font(.caption).foregroundStyle(TermTheme.sub)
             .padding(.top, 8)
-    }
-    private func miniOval(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .font(.subheadline)
-            .foregroundStyle(Color(red: 0.86, green: 0.92, blue: 1.0))
-            .padding(.horizontal, 18).padding(.vertical, 10)
-            .background(TermTheme.cardTop, in: Ellipse())
-            .overlay(Ellipse().stroke(
-                Color(red: 0.49, green: 0.83, blue: 0.99).opacity(0.35),
-                lineWidth: 1.5))
-            .buttonStyle(.plain)
     }
 
     private func doPasteImport() {
@@ -1144,16 +1008,16 @@ struct SshHostEditView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button { save() } label: {
                         Text("保存").font(.subheadline.bold())
-                            .foregroundStyle(Color(red: 0.04, green: 0.07, blue: 0.15))
+                            .foregroundStyle(TermTheme.onGo)
                             .padding(.horizontal, 22).padding(.vertical, 7)
-                            .background(TermTheme.gradient, in: Ellipse())
+                            .background(TermTheme.gradient, in: Capsule())
                             .opacity(canSave ? 1 : 0.45)
                     }
                     .disabled(!canSave)
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(TermLook.shared.skin.scheme)
     }
 
     private func save() {
@@ -1233,40 +1097,33 @@ struct SshHostEditView: View {
                     }
                 }
                 .termField()
-                Button(showPassword ? "🙈 隐藏" : "👁 显示") {
-                    showPassword.toggle()
-                }
-                .font(.subheadline)
-                .foregroundStyle(Color(red: 0.86, green: 0.92, blue: 1.0))
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .background(TermTheme.cardTop, in: Ellipse())
-                .overlay(Ellipse().stroke(
-                    Color(red: 0.49, green: 0.83, blue: 0.99).opacity(0.35),
-                    lineWidth: 1.5))
-                .buttonStyle(.plain)
+                MiniButton(title: showPassword ? "隐藏" : "显示") { showPassword.toggle() }
             }
             label("登录方式")
             HStack(spacing: 14) {
                 OvalTab(title: "密码登录", selected: !host.useKey) {
                     host.useKey = false
                 }
-                OvalTab(title: "私钥登录（优先用钥，密码兜底）",
+                OvalTab(title: "私钥登录",
                         selected: host.useKey) { host.useKey = true }
+            }
+            if host.useKey {
+                Text("优先用私钥，密码兜底。").font(.caption).foregroundStyle(TermTheme.sub)
+                    .padding(.top, 6)
             }
             if host.useKey {
                 label("私钥（粘贴导入，或点下面在手机上生成；编辑时留空表示不改）")
                 ZStack(alignment: .topLeading) {
                     TextEditor(text: $secret)
                         .font(.caption2.monospaced())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(TermTheme.text)
                         .scrollContentBackground(.hidden)
                         .frame(height: 100)
                         .padding(8)
-                        .background(TermTheme.field,
+                        .background(TermTheme.control,
                                     in: RoundedRectangle(cornerRadius: 10))
                         .overlay(RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color(red: 0.49, green: 0.83, blue: 0.99)
-                                .opacity(0.25), lineWidth: 1))
+                            .strokeBorder(TermTheme.line, lineWidth: 1))
                     if secret.isEmpty {
                         Text(hadKey && !clearKeyFlag
                              ? "已保存私钥，留空不改；粘贴新私钥即替换"
@@ -1282,9 +1139,9 @@ struct SshHostEditView: View {
                             prompt: Text("私钥口令").foregroundColor(TermTheme.sub))
                     .termField()
                 HStack(spacing: 10) {
-                    miniOval("🔑 生成新密钥") { generate() }
-                    miniOval("查看公钥") { showPublic() }
-                    miniOval("清除私钥", danger: true) {
+                    MiniButton(title: "🔑 生成新密钥") { generate() }
+                    MiniButton(title: "查看公钥") { showPublic() }
+                    MiniButton(title: "清除私钥", danger: true) {
                         clearKeyFlag = true
                         secret = ""
                         generatedPublic = ""
@@ -1298,9 +1155,9 @@ struct SshHostEditView: View {
                         .padding(.top, 8)
                     Text(generatedPublic)
                         .font(.caption2.monospaced())
-                        .foregroundStyle(Color(red: 0.42, green: 0.94, blue: 0.72))
+                        .foregroundStyle(TermTheme.ok)
                         .textSelection(.enabled)
-                    GradientOvalButton(title: "复制公钥") {
+                    GoButton(title: "复制公钥") {
                         UIPasteboard.general.string = generatedPublic
                         formMessage = "已复制公钥"
                     }
@@ -1310,8 +1167,8 @@ struct SshHostEditView: View {
             if !host.fingerprint.isEmpty {
                 label("主机指纹")
                 Text(host.fingerprint).font(.caption2.monospaced())
-                    .foregroundStyle(TermTheme.neon).textSelection(.enabled)
-                miniOval("清除指纹记录", danger: true) {
+                    .foregroundStyle(TermTheme.accent).textSelection(.enabled)
+                MiniButton(title: "清除指纹记录", danger: true) {
                     host.fingerprint = ""
                     host.hostKeyRecord = ""
                 }
@@ -1320,36 +1177,21 @@ struct SshHostEditView: View {
             commandsSection(proxy: proxy)
             Button { save() } label: {
                 Text("保存").font(.headline)
-                    .foregroundStyle(Color(red: 0.04, green: 0.07, blue: 0.15))
+                    .foregroundStyle(TermTheme.onGo)
                     .frame(maxWidth: .infinity).padding(.vertical, 13)
                     .background(TermTheme.gradient, in: Capsule())
-                    .shadow(color: TermTheme.cyan.opacity(0.35), radius: 8)
                     .opacity(canSave ? 1 : 0.45)
             }
             .buttonStyle(.plain)
             .disabled(!canSave)
             .padding(.top, 16)
-            miniOval("取消") { dismiss() }
+            MiniButton(title: "取消") { dismiss() }
                 .padding(.top, 8)
         }
         .padding(14)
         .termCard()
     }
 
-    private func miniOval(_ title: String, danger: Bool = false,
-                          action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .font(.subheadline)
-            .foregroundStyle(danger ? TermTheme.danger
-                             : Color(red: 0.86, green: 0.92, blue: 1.0))
-            .padding(.horizontal, 16).padding(.vertical, 9)
-            .background(TermTheme.cardTop, in: Ellipse())
-            .overlay(Ellipse().stroke(
-                danger ? Color(red: 0.98, green: 0.44, blue: 0.52).opacity(0.55)
-                       : Color(red: 0.49, green: 0.83, blue: 0.99).opacity(0.35),
-                lineWidth: 1.5))
-            .buttonStyle(.plain)
-    }
 
     private func commandsSection(proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -1360,7 +1202,7 @@ struct SshHostEditView: View {
                     Image(systemName: icon)
                         .font(.body).foregroundStyle(color)
                         .frame(width: 38, height: 38)
-                        .background(TermTheme.field, in: Circle())
+                        .background(TermTheme.control, in: Circle())
                         .overlay(Circle().stroke(color.opacity(0.55), lineWidth: 1.2))
                     VStack(alignment: .leading, spacing: 8) {
                         TextField("", text: $cmd.title,
@@ -1385,10 +1227,10 @@ struct SshHostEditView: View {
                     .padding(.top, 10)
                 }
                 .padding(12)
-                .background(TermTheme.field.opacity(0.55),
+                .background(TermTheme.strip,
                             in: RoundedRectangle(cornerRadius: 16))
                 .overlay(RoundedRectangle(cornerRadius: 16)
-                    .stroke(TermTheme.neon.opacity(0.25), lineWidth: 1))
+                    .strokeBorder(TermTheme.line, lineWidth: 1))
                 .id(cmd.id)
             }
             Button {
@@ -1399,15 +1241,11 @@ struct SshHostEditView: View {
                     focusedCommand = new.id
                 }
             } label: {
-                HStack(spacing: 7) {
-                    Image(systemName: "plus")
-                    Text("加一个").font(.subheadline.bold())
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 30).padding(.vertical, 11)
-                .background(TermTheme.cardTop, in: Ellipse())
-                .overlay(Ellipse().stroke(TermTheme.neon, lineWidth: 1.4))
-                .shadow(color: TermTheme.neon.opacity(0.45), radius: 7)
+                Label("加一个", systemImage: "plus").font(.subheadline.bold())
+                    .foregroundStyle(TermTheme.accent)
+                    .padding(.horizontal, 26).frame(minHeight: 44)
+                    .background(TermTheme.control, in: Capsule())
+                    .overlay(Capsule().strokeBorder(TermTheme.line, lineWidth: 1))
             }
             .buttonStyle(.plain)
         }
@@ -1439,6 +1277,32 @@ struct SshHostEditView: View {
     }
 }
 
+/// 连接中：仓鼠抱着胡萝卜啃，连上或失败就让开。
+private struct ConnectingView: View {
+    let host: SshHost
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var frame = 0
+    var body: some View {
+        VStack(spacing: 14) {
+            HamImage(name: "ham-e\(frame)", width: 116)
+                .bouncing(!reduceMotion)
+            Text("正在连接 \(host.displayName)")
+                .font(.headline).foregroundStyle(TermDark.text)
+            Text("先核对主机指纹，再登录")
+                .font(.footnote).foregroundStyle(TermDark.sub)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(TermDark.bg)
+        .transition(.opacity)
+        .task {
+            while !Task.isCancelled, !reduceMotion {
+                try? await Task.sleep(for: .milliseconds(300))
+                frame = (frame + 1) % 3
+            }
+        }
+    }
+}
+
 // MARK: - 终端页（顶栏/功能键条对齐 index.html）
 struct SshTerminalView: View {
     let host: SshHost
@@ -1452,14 +1316,14 @@ struct SshTerminalView: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Text("\(host.name.isEmpty ? host.masked : host.name) · \(host.masked)")
-                    .font(.subheadline.bold()).foregroundStyle(TermTheme.text)
+                    .font(.subheadline.bold()).foregroundStyle(TermDark.text)
                     .lineLimit(1)
                 Spacer()
                 Text(session.connected ? "已连接" : session.status)
                     .font(.caption2)
                     .foregroundStyle(session.connected
-                                     ? Color(red: 0.55, green: 0.89, blue: 0.69)
-                                     : Color(red: 1.0, green: 0.62, blue: 0.71))
+                                     ? TermDark.ok
+                                     : TermDark.danger)
                     .lineLimit(1)
                 termAct(copied == "screen" ? "已复制" : "复制屏") {
                     let t = session.screenText(all: false)
@@ -1485,27 +1349,31 @@ struct SshTerminalView: View {
                 } label: {
                     Text(session.connected ? "断开" : "连接")
                         .font(.caption)
-                        .foregroundStyle(Color(red: 1.0, green: 0.62, blue: 0.71))
+                        .foregroundStyle(TermDark.danger)
                         .padding(.horizontal, 14).padding(.vertical, 7)
-                        .background(Color(red: 0.09, green: 0.15, blue: 0.30),
+                        .background(TermDark.key,
                                     in: RoundedRectangle(cornerRadius: 9))
                         .overlay(RoundedRectangle(cornerRadius: 9)
-                            .stroke(Color(red: 0.98, green: 0.44, blue: 0.52)
-                                .opacity(0.55), lineWidth: 1))
+                            .stroke(TermDark.danger.opacity(0.5), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(Color(red: 0.06, green: 0.11, blue: 0.23)) // #101c3a
+            .background(TermDark.bar)
             TerminalBridge(session: session)
-                .background(Color(red: 0.027, green: 0.051, blue: 0.122))
+                .background(TermDark.bg)
+                .overlay { if session.connecting { ConnectingView(host: host) } }
+                .animation(.easeOut(duration: 0.3), value: session.connecting)
             quickBar
             keyBar
         }
-        .background(Color(red: 0.027, green: 0.051, blue: 0.122).ignoresSafeArea())
-        .navigationTitle(host.name)
+        .background(TermDark.bg.ignoresSafeArea())
+        .navigationTitle(host.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .termNavBar()
+        .toolbarBackground(TermDark.bar, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .tint(TermDark.accent)
         .onAppear {
             session.connect(host: host)
         }
@@ -1542,13 +1410,12 @@ struct SshTerminalView: View {
     private func termAct(_ title: String, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .font(.caption)
-            .foregroundStyle(Color(red: 0.91, green: 0.87, blue: 0.99))
+            .foregroundStyle(TermDark.text)
             .padding(.horizontal, 10).padding(.vertical, 7)
-            .background(Color(red: 0.09, green: 0.15, blue: 0.30),
+            .background(TermDark.key,
                         in: RoundedRectangle(cornerRadius: 9))
             .overlay(RoundedRectangle(cornerRadius: 9)
-                .stroke(Color(red: 0.49, green: 0.83, blue: 0.99).opacity(0.35),
-                        lineWidth: 1))
+                .stroke(TermDark.line, lineWidth: 1))
             .buttonStyle(.plain)
     }
 
@@ -1567,8 +1434,8 @@ struct SshTerminalView: View {
                         }
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(TermTheme.cardTop, in: Ellipse())
-                        .overlay(Ellipse().stroke(color.opacity(0.6), lineWidth: 1.1))
+                        .background(TermDark.key, in: Capsule())
+                        .overlay(Capsule().stroke(color.opacity(0.6), lineWidth: 1.1))
                     }
                     .buttonStyle(.plain)
                     .disabled(!session.connected)
@@ -1577,7 +1444,7 @@ struct SshTerminalView: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
         }
-        .background(Color(red: 0.05, green: 0.09, blue: 0.20)) // #0d1834
+        .background(TermDark.bar)
     }
 
     private var keyBar: some View {
@@ -1594,12 +1461,11 @@ struct SshTerminalView: View {
                 .frame(minWidth: 44)
                 .padding(.horizontal, 10).padding(.vertical, 9)
                 .background(session.ctrlArmed
-                            ? Color(red: 0.91, green: 0.55, blue: 0.69)
-                            : Color(red: 0.09, green: 0.15, blue: 0.30),
+                            ? TermDark.accent
+                            : TermDark.key,
                             in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color(red: 0.49, green: 0.83, blue: 0.99).opacity(0.25),
-                            lineWidth: 1))
+                    .stroke(TermDark.line, lineWidth: 1))
                 keyButton("↑") { session.send([0x1B, 0x5B, 0x41]) }
                 keyButton("↓") { session.send([0x1B, 0x5B, 0x42]) }
                 keyButton("←") { session.send([0x1B, 0x5B, 0x44]) }
@@ -1623,18 +1489,17 @@ struct SshTerminalView: View {
             }
             .padding(8)
         }
-        .background(Color(red: 0.05, green: 0.09, blue: 0.20)) // #0d1834
+        .background(TermDark.bar)
     }
     private func keyButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .font(.caption.monospaced())
-            .foregroundStyle(Color(red: 0.91, green: 0.87, blue: 0.99))
+            .foregroundStyle(TermDark.text)
             .frame(minWidth: 44)
             .padding(.horizontal, 10).padding(.vertical, 9)
-            .background(Color(red: 0.09, green: 0.15, blue: 0.30),
+            .background(TermDark.key,
                         in: RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(red: 0.49, green: 0.83, blue: 0.99).opacity(0.25),
-                        lineWidth: 1))
+                .stroke(TermDark.line, lineWidth: 1))
     }
 }

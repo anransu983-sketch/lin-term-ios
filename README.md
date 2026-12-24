@@ -14,3 +14,4 @@
 - 应用内更新检查仍读公开仓 `lin-ios-releases` 的 `terminal-version.json`，发版 IPA 与 BariStore 源 `apps.json` 也仍在该仓，本仓只放源码。
 - 服务器凭据只存本机 Keychain（service `com.suanran.linterm.tokens`），源码与仓库不含任何服务器密码、私钥或令牌。
 - 1.1.2 (4)：RSA 私钥改用 rsa-sha2-256/512 登录（`RsaSha2.swift`，Citadel 自带的只有 SHA-1）；支持 OpenSSH 格式的 ECDSA 私钥；连接失败时把每次尝试的完整原因写进终端屏幕；一键工具登录成功后命令失败，不再换认证方式重跑。
+- 1.2.0 (5)：界面改版。背景有奶油、纯黑、浅粉、抹茶四种，脚本页排版有宫格、舞台、清单三种，右上角调色盘分开切换（`TermLook.swift`）；脚本单独一页，每个脚本各自选 VPS，点大图标直接跑、点小仓鼠看结果（`ScriptsPage.swift`、`ScriptRunner.swift`）；可以添加自己的脚本。自定义脚本只存本机，不进迁移包。

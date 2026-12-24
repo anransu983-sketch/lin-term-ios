@@ -8,29 +8,39 @@ import SwiftUI
 struct LinTermApp: App {
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                SshTerminalListView()
-            }
-            .tint(Color(red: 0.18, green: 0.90, blue: 1.0))
-            .preferredColorScheme(.dark)
-            .task { await TermUpdateCheck.shared.check() }
-            .alert("有新版本", isPresented: Binding(
-                get: { TermUpdateCheck.shared.pending != nil },
-                set: { if !$0 { TermUpdateCheck.shared.pending = nil } }
-            )) {
-                if let u = TermUpdateCheck.shared.pending {
-                    Button("下载 IPA") {
-                        if let url = URL(string: u.ipaURL) {
-                            UIApplication.shared.open(url)
-                        }
-                        TermUpdateCheck.shared.pending = nil
+            RootView()
+        }
+    }
+}
+
+/// 单独成一个 View，换背景时明暗模式和强调色才会跟着刷新。
+private struct RootView: View {
+    @ObservedObject private var update = TermUpdateCheck.shared
+
+    var body: some View {
+        NavigationStack {
+            SshTerminalListView()
+        }
+        .modifier(FingerprintAlert())
+        .tint(TermTheme.accent)
+        .preferredColorScheme(TermLook.shared.skin.scheme)
+        .task { await update.check() }
+        .alert("有新版本", isPresented: Binding(
+            get: { update.pending != nil },
+            set: { if !$0 { update.pending = nil } }
+        )) {
+            if let u = update.pending {
+                Button("下载 IPA") {
+                    if let url = URL(string: u.ipaURL) {
+                        UIApplication.shared.open(url)
                     }
+                    update.pending = nil
                 }
-                Button("稍后", role: .cancel) { TermUpdateCheck.shared.pending = nil }
-            } message: {
-                if let u = TermUpdateCheck.shared.pending {
-                    Text("琳终端 \(u.version) (build \(u.build)) 已发布。\n\(u.notes)")
-                }
+            }
+            Button("稍后", role: .cancel) { update.pending = nil }
+        } message: {
+            if let u = update.pending {
+                Text("琳终端 \(u.version) (build \(u.build)) 已发布。\n\(u.notes)")
             }
         }
     }
