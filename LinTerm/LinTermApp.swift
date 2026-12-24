@@ -41,7 +41,7 @@ private struct RootView: View {
             Button("稍后", role: .cancel) { update.pending = nil }
         } message: {
             if let u = update.pending {
-                Text("琳终端 \(u.version) (build \(u.build)) 已发布。\n\(u.notes)")
+                Text("琳终端 \(u.version) 已发布。\n\(u.notes)")
             }
         }
     }
