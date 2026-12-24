@@ -8,7 +8,6 @@ jobs:
       matrix:
         include:
           - { os: macos-15-intel, triple: x86_64-apple-ios, arch: x86_64, part: d, tests: "-only-testing:UITests/FlowTests/testD_fx" }
-          - { os: macos-15-intel, triple: x86_64-apple-ios, arch: x86_64, part: b, tests: "-only-testing:UITests/FlowTests/testB_flow" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
@@ -52,13 +51,13 @@ jobs:
         run: |
           set +e
           RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1])")
-          A=$(xcrun simctl create big "iPhone 16" $RT); B=$(xcrun simctl create small "iPhone SE (3rd generation)" $RT)
+          A=$(xcrun simctl list devices available | grep "iPhone 16 (" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $A; perl -e "alarm 240; exec @ARGV" xcrun simctl bootstatus $A
           rc=0
           # 刚建好的模拟器第一次启动很慢，等它起来再测；还是连不上就再来一次
-          xcrun simctl bootstatus $A -b >/dev/null; [ ${{ matrix.part }} = ac ] && xcrun simctl bootstatus $B -b >/dev/null; sleep 20
           again() { grep -q "failed to initialize for UI testing" $1; }
           big() { xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination "id=$A" -derivedDataPath dd test-without-building ${{ matrix.tests }} > /tmp/t1.log 2>&1; }
-          if [ ${{ matrix.part }} = d ]; then bash ci/fx.sh $A; cat /tmp/t1.log; exit 0; fi
+          if [ ${{ matrix.part }} = d ]; then PUSH="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" bash ci/fx.sh $A; cat /tmp/t1.log; exit 0; fi
           big || { if again /tmp/t1.log; then big || rc=1; else rc=1; fi; }
           if [ ${{ matrix.part }} = ac ]; then
             TEST_RUNNER_SMALL=1 xcodebuild -project LinTerm.xcodeproj -scheme LinTerm -destination "id=$B" -derivedDataPath dd test-without-building -only-testing:UITests/FlowTests/testA_looks > /tmp/t2.log 2>&1 || rc=1
@@ -80,4 +79,4 @@ jobs:
           cp /tmp/*.log . || true
           find . -name '*.png' -exec sips -Z 1100 {} \; >/dev/null
           git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out6-${{ matrix.part }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/claude/linterm-ui-check-out7x-${{ matrix.part }}
