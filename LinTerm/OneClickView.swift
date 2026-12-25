@@ -13,7 +13,7 @@ struct OneClickView: View {
     @State private var confirmStart = false
     @State private var confirmFull = false
     @State private var confirmRollback = false
-    @State private var copied = ""
+    @StateObject private var copied = CopiedHint()
 
     private var job: ScriptRunner.Job { runner.job(script, on: host) }
     private var active: Bool { job.busy || job.state.running }
@@ -188,9 +188,9 @@ struct OneClickView: View {
                 .foregroundStyle(TermTheme.accent)
                 .textSelection(.enabled)
             HStack(spacing: 10) {
-                MiniButton(title: copied == url ? "已复制" : "复制链接") {
+                MiniButton(title: copied.key == url ? "已复制" : "复制链接") {
                     UIPasteboard.general.string = url
-                    copied = url
+                    copied.show(url)
                 }
                 if let openTitle, let link = URL(string: url) {
                     MiniButton(title: openTitle) { UIApplication.shared.open(link) }

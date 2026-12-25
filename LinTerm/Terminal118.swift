@@ -333,6 +333,12 @@ final class SshSession: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
+    /// 方向键：vim、less 等开了“应用光标模式”时要发 ESC O，平时发 ESC [。
+    func sendArrow(_ final: UInt8) {
+        let app = terminalView?.getTerminal().applicationCursor ?? false
+        send([0x1B, app ? 0x4F : 0x5B, final])
+    }
+
     func send(_ bytes: [UInt8]) {
         guard let shell else { return }
         var data = bytes
@@ -382,6 +388,8 @@ struct TerminalBridge: UIViewRepresentable {
         view.nativeBackgroundColor = UIColor(TermDark.bg)
         view.nativeForegroundColor = UIColor(TermDark.text)
         view.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        // 页面底部已有自己的功能键条，SwiftTerm 自带的那排会把它盖住。
+        view.inputAccessoryView = nil
         session.terminalView = view
         DispatchQueue.main.async { _ = view.becomeFirstResponder() }
         return view
@@ -1306,6 +1314,23 @@ private struct ConnectingView: View {
     }
 }
 
+/// 复制按钮的“已复制”提示：显示一会儿就恢复原来的文字，再点一次重新计时。
+@MainActor
+final class CopiedHint: ObservableObject {
+    @Published private(set) var key = ""
+    private var reset: Task<Void, Never>?
+
+    func show(_ key: String) {
+        self.key = key
+        reset?.cancel()
+        reset = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !Task.isCancelled else { return }
+            self?.key = ""
+        }
+    }
+}
+
 // MARK: - 终端页（顶栏/功能键条对齐 index.html）
 struct SshTerminalView: View {
     let host: SshHost
@@ -1313,7 +1338,7 @@ struct SshTerminalView: View {
     @StateObject private var session = SshSession()
     @Environment(\.scenePhase) private var scenePhase
     @State private var didSendInitial = false
-    @State private var copied = ""
+    @StateObject private var copied = CopiedHint()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1328,18 +1353,18 @@ struct SshTerminalView: View {
                                      ? TermDark.ok
                                      : TermDark.danger)
                     .lineLimit(1)
-                termAct(copied == "screen" ? "已复制" : "复制屏") {
+                termAct(copied.key == "screen" ? "已复制" : "复制屏") {
                     let t = session.screenText(all: false)
                     if !t.isEmpty {
                         UIPasteboard.general.string = t
-                        copied = "screen"
+                        copied.show("screen")
                     }
                 }
-                termAct(copied == "all" ? "已复制" : "复制全部") {
+                termAct(copied.key == "all" ? "已复制" : "复制全部") {
                     let t = session.screenText(all: true)
                     if !t.isEmpty {
                         UIPasteboard.general.string = t
-                        copied = "all"
+                        copied.show("all")
                     }
                 }
                 Button {
@@ -1469,10 +1494,10 @@ struct SshTerminalView: View {
                             in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8)
                     .stroke(TermDark.line, lineWidth: 1))
-                keyButton("↑") { session.send([0x1B, 0x5B, 0x41]) }
-                keyButton("↓") { session.send([0x1B, 0x5B, 0x42]) }
-                keyButton("←") { session.send([0x1B, 0x5B, 0x44]) }
-                keyButton("→") { session.send([0x1B, 0x5B, 0x43]) }
+                keyButton("↑") { session.sendArrow(0x41) }
+                keyButton("↓") { session.sendArrow(0x42) }
+                keyButton("←") { session.sendArrow(0x44) }
+                keyButton("→") { session.sendArrow(0x43) }
                 keyButton("HOME") { session.send([0x1B, 0x5B, 0x48]) }
                 keyButton("END") { session.send([0x1B, 0x5B, 0x46]) }
                 keyButton("PGUP") { session.send([0x1B, 0x5B, 0x35, 0x7E]) }
