@@ -1306,6 +1306,23 @@ private struct ConnectingView: View {
     }
 }
 
+/// 复制按钮的“已复制”提示：显示一会儿就恢复原来的文字，再点一次重新计时。
+@MainActor
+final class CopiedHint: ObservableObject {
+    @Published private(set) var key = ""
+    private var reset: Task<Void, Never>?
+
+    func show(_ key: String) {
+        self.key = key
+        reset?.cancel()
+        reset = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !Task.isCancelled else { return }
+            self?.key = ""
+        }
+    }
+}
+
 // MARK: - 终端页（顶栏/功能键条对齐 index.html）
 struct SshTerminalView: View {
     let host: SshHost
@@ -1313,7 +1330,7 @@ struct SshTerminalView: View {
     @StateObject private var session = SshSession()
     @Environment(\.scenePhase) private var scenePhase
     @State private var didSendInitial = false
-    @State private var copied = ""
+    @StateObject private var copied = CopiedHint()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1328,18 +1345,18 @@ struct SshTerminalView: View {
                                      ? TermDark.ok
                                      : TermDark.danger)
                     .lineLimit(1)
-                termAct(copied == "screen" ? "已复制" : "复制屏") {
+                termAct(copied.key == "screen" ? "已复制" : "复制屏") {
                     let t = session.screenText(all: false)
                     if !t.isEmpty {
                         UIPasteboard.general.string = t
-                        copied = "screen"
+                        copied.show("screen")
                     }
                 }
-                termAct(copied == "all" ? "已复制" : "复制全部") {
+                termAct(copied.key == "all" ? "已复制" : "复制全部") {
                     let t = session.screenText(all: true)
                     if !t.isEmpty {
                         UIPasteboard.general.string = t
-                        copied = "all"
+                        copied.show("all")
                     }
                 }
                 Button {
