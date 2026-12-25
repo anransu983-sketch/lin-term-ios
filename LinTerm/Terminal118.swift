@@ -333,6 +333,12 @@ final class SshSession: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
+    /// 方向键：vim、less 等开了“应用光标模式”时要发 ESC O，平时发 ESC [。
+    func sendArrow(_ final: UInt8) {
+        let app = terminalView?.getTerminal().applicationCursor ?? false
+        send([0x1B, app ? 0x4F : 0x5B, final])
+    }
+
     func send(_ bytes: [UInt8]) {
         guard let shell else { return }
         var data = bytes
@@ -382,6 +388,8 @@ struct TerminalBridge: UIViewRepresentable {
         view.nativeBackgroundColor = UIColor(TermDark.bg)
         view.nativeForegroundColor = UIColor(TermDark.text)
         view.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        // 页面底部已有自己的功能键条，SwiftTerm 自带的那排会把它盖住。
+        view.inputAccessoryView = nil
         session.terminalView = view
         DispatchQueue.main.async { _ = view.becomeFirstResponder() }
         return view
@@ -1486,10 +1494,10 @@ struct SshTerminalView: View {
                             in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8)
                     .stroke(TermDark.line, lineWidth: 1))
-                keyButton("↑") { session.send([0x1B, 0x5B, 0x41]) }
-                keyButton("↓") { session.send([0x1B, 0x5B, 0x42]) }
-                keyButton("←") { session.send([0x1B, 0x5B, 0x44]) }
-                keyButton("→") { session.send([0x1B, 0x5B, 0x43]) }
+                keyButton("↑") { session.sendArrow(0x41) }
+                keyButton("↓") { session.sendArrow(0x42) }
+                keyButton("←") { session.sendArrow(0x44) }
+                keyButton("→") { session.sendArrow(0x43) }
                 keyButton("HOME") { session.send([0x1B, 0x5B, 0x48]) }
                 keyButton("END") { session.send([0x1B, 0x5B, 0x46]) }
                 keyButton("PGUP") { session.send([0x1B, 0x5B, 0x35, 0x7E]) }
