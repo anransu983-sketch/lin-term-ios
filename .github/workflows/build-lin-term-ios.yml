@@ -14,6 +14,15 @@ permissions:
   contents: read
 
 jobs:
+  core-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Rust core against a real sshd
+        run: |
+          sudo apt-get install -y openssh-server
+          cargo test --locked --manifest-path core/Cargo.toml
+
   build:
     runs-on: macos-15-intel
     steps:
@@ -29,6 +38,9 @@ jobs:
             python3 -c "import base64,pathlib,sys; p=pathlib.Path(sys.argv[1]); p.write_bytes(base64.b64decode(pathlib.Path(str(p)+'.b64').read_text()))" "$ICON"
           fi
           ls -lh "$ICON"
+
+      - name: Build Rust core
+        run: core/build-ios.sh
 
       - name: Install XcodeGen
         run: brew install xcodegen
